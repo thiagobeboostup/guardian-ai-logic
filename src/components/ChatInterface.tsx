@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import logo from '@/assets/logo.png';
 import { Send } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Message {
   id: string;
@@ -10,8 +11,6 @@ interface Message {
 }
 
 type ChatState = 'INITIAL' | 'SENDING_INITIAL' | 'WAITING_FOR_AI' | 'USER_CAN_TYPE';
-
-const WEBHOOK_URL = 'https://n8n-cloud-n8n.qfos9e.easypanel.host/webhook/onboarding-webhook';
 
 const ChatInterface = () => {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -27,6 +26,24 @@ const ChatInterface = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  const sendToWebhook = async (message: string): Promise<string> => {
+    try {
+      const { data, error } = await supabase.functions.invoke('onboarding-webhook', {
+        body: { message, role: 'user' },
+      });
+
+      if (error) {
+        console.error('Edge function error:', error);
+        throw error;
+      }
+
+      return data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.';
+    } catch (error) {
+      console.error('Error sending to webhook:', error);
+      throw error;
+    }
+  };
 
   // Send initial message on mount
   useEffect(() => {
@@ -47,34 +64,15 @@ const ChatInterface = () => {
       setChatState('SENDING_INITIAL');
 
       try {
-        const response = await fetch(WEBHOOK_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ message: initialContent, role: 'user' }),
-        });
-
-        if (response.ok) {
-          const data = await response.text();
-          const assistantMessage: Message = {
-            id: (Date.now() + 1).toString(),
-            content: data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.',
-            role: 'assistant',
-            timestamp: new Date(),
-          };
-          setMessages((prev) => [...prev, assistantMessage]);
-        } else {
-          const assistantMessage: Message = {
-            id: (Date.now() + 1).toString(),
-            content: '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.',
-            role: 'assistant',
-            timestamp: new Date(),
-          };
-          setMessages((prev) => [...prev, assistantMessage]);
-        }
+        const responseText = await sendToWebhook(initialContent);
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          content: responseText,
+          role: 'assistant',
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
       } catch (error) {
-        console.error('Error sending to webhook:', error);
         const assistantMessage: Message = {
           id: (Date.now() + 1).toString(),
           content: '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.',
@@ -105,34 +103,15 @@ const ChatInterface = () => {
     setChatState('WAITING_FOR_AI');
 
     try {
-      const response = await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ message: userMessage.content, role: 'user' }),
-      });
-
-      if (response.ok) {
-        const data = await response.text();
-        const assistantMessage: Message = {
-          id: (Date.now() + 1).toString(),
-          content: data || 'Gracias por tu mensaje. Estoy procesando tu solicitud...',
-          role: 'assistant',
-          timestamp: new Date(),
-        };
-        setMessages((prev) => [...prev, assistantMessage]);
-      } else {
-        const assistantMessage: Message = {
-          id: (Date.now() + 1).toString(),
-          content: 'Hubo un problema al procesar tu mensaje. Por favor, intenta de nuevo.',
-          role: 'assistant',
-          timestamp: new Date(),
-        };
-        setMessages((prev) => [...prev, assistantMessage]);
-      }
+      const responseText = await sendToWebhook(userMessage.content);
+      const assistantMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        content: responseText,
+        role: 'assistant',
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
-      console.error('Error sending to webhook:', error);
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         content: 'Error de conexión. Por favor, intenta de nuevo.',
