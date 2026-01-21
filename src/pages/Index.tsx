@@ -1,7 +1,11 @@
-import ChatInterface from '@/components/ChatInterface';
+import OnboardingWidget from "@/components/OnboardingWidget";
 
 const Index = () => {
-  return <ChatInterface />;
+  return (
+    <div className="w-full h-screen">
+      <OnboardingWidget />
+    </div>
+  );
 };
 
 export default Index;
