@@ -1,75 +1,72 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Neon Futuristic Design System */
+/* Elegant Dark Design System */
 
 @layer base {
   :root {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 100%;
+    --background: 240 10% 4%;
+    --foreground: 0 0% 95%;
 
-    --card: 0 0% 5%;
-    --card-foreground: 0 0% 100%;
+    --card: 240 10% 6%;
+    --card-foreground: 0 0% 95%;
 
-    --popover: 0 0% 5%;
-    --popover-foreground: 0 0% 100%;
+    --popover: 240 10% 6%;
+    --popover-foreground: 0 0% 95%;
 
-    --primary: 320 80% 55%;
+    --primary: 320 70% 50%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 10%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 240 10% 12%;
+    --secondary-foreground: 0 0% 90%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 60%;
+    --muted: 240 10% 18%;
+    --muted-foreground: 240 5% 55%;
 
-    --accent: 320 80% 55%;
+    --accent: 320 70% 50%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 320 80% 30%;
-    --input: 0 0% 15%;
-    --ring: 320 80% 55%;
+    --border: 240 10% 15%;
+    --input: 240 10% 12%;
+    --ring: 320 70% 50%;
 
-    --radius: 0.5rem;
-
-    --neon-glow: 320 80% 55%;
-    --neon-secondary: 280 80% 50%;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 100%;
+    --background: 240 10% 4%;
+    --foreground: 0 0% 95%;
 
-    --card: 0 0% 5%;
-    --card-foreground: 0 0% 100%;
+    --card: 240 10% 6%;
+    --card-foreground: 0 0% 95%;
 
-    --popover: 0 0% 5%;
-    --popover-foreground: 0 0% 100%;
+    --popover: 240 10% 6%;
+    --popover-foreground: 0 0% 95%;
 
-    --primary: 320 80% 55%;
+    --primary: 320 70% 50%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 10%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 240 10% 12%;
+    --secondary-foreground: 0 0% 90%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 60%;
+    --muted: 240 10% 18%;
+    --muted-foreground: 240 5% 55%;
 
-    --accent: 320 80% 55%;
+    --accent: 320 70% 50%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 320 80% 30%;
-    --input: 0 0% 15%;
-    --ring: 320 80% 55%;
+    --border: 240 10% 15%;
+    --input: 240 10% 12%;
+    --ring: 320 70% 50%;
   }
 }
 
@@ -79,42 +76,24 @@
   }
 
   body {
-    @apply bg-background text-foreground;
-    font-family: 'Orbitron', sans-serif;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', sans-serif;
   }
 }
 
-/* Neon glow effects */
 @layer utilities {
-  .neon-glow {
-    text-shadow: 
-      0 0 5px hsl(320 80% 55%),
-      0 0 10px hsl(320 80% 55%),
-      0 0 20px hsl(320 80% 55%),
-      0 0 40px hsl(320 80% 55%);
+  .font-display {
+    font-family: 'Space Grotesk', sans-serif;
   }
 
-  .neon-glow-box {
-    box-shadow: 
-      0 0 5px hsl(320 80% 55%),
-      0 0 10px hsl(320 80% 55%),
-      0 0 20px hsl(320 80% 55% / 0.5);
+  .subtle-glow {
+    text-shadow: 0 0 30px hsl(320 70% 50% / 0.4);
   }
 
-  .neon-border {
-    border: 2px solid hsl(320 80% 55%);
-    box-shadow: 
-      inset 0 0 10px hsl(320 80% 55% / 0.3),
-      0 0 10px hsl(320 80% 55% / 0.5);
-  }
-
-  .text-outline {
-    -webkit-text-stroke: 2px hsl(320 80% 55%);
-    color: transparent;
-  }
-
-  .text-outline-white {
-    -webkit-text-stroke: 2px hsl(0 0% 100%);
-    color: transparent;
+  .gradient-border {
+    position: relative;
+    background: linear-gradient(hsl(240 10% 6%), hsl(240 10% 6%)) padding-box,
+                linear-gradient(135deg, hsl(320 70% 50% / 0.5), hsl(320 70% 50% / 0.1)) border-box;
+    border: 1px solid transparent;
   }
 }
