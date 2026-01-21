@@ -29,9 +29,23 @@ serve(async (req) => {
     console.log('Webhook response status:', response.status);
 
     const responseText = await response.text();
-    console.log('Webhook response:', responseText);
+    console.log('Webhook raw response:', responseText);
 
-    return new Response(responseText, {
+    // Parse the response to extract the output message
+    let cleanedResponse = responseText;
+    try {
+      const parsed = JSON.parse(responseText);
+      if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].output) {
+        cleanedResponse = parsed[0].output;
+      }
+    } catch (e) {
+      // If parsing fails, use the original response
+      console.log('Could not parse response as JSON, using raw text');
+    }
+
+    console.log('Webhook cleaned response:', cleanedResponse);
+
+    return new Response(cleanedResponse, {
       status: response.status,
       headers: {
         ...corsHeaders,
