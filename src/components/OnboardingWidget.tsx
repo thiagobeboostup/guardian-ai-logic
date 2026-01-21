@@ -11,7 +11,7 @@ interface Message {
 }
 
 type WidgetState = 'LOGIN' | 'CHAT';
-type ChatState = 'INITIAL' | 'SENDING_INITIAL' | 'WAITING_FOR_AI' | 'USER_CAN_TYPE';
+type ChatState = 'LOADING_HISTORY' | 'SENDING_INITIAL' | 'WAITING_FOR_AI' | 'USER_CAN_TYPE';
 
 const OnboardingWidget = () => {
   const [widgetState, setWidgetState] = useState<WidgetState>('LOGIN');
@@ -21,9 +21,9 @@ const OnboardingWidget = () => {
   
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
-  const [chatState, setChatState] = useState<ChatState>('INITIAL');
+  const [chatState, setChatState] = useState<ChatState>('LOADING_HISTORY');
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const hasInitialized = useRef(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -33,9 +33,9 @@ const OnboardingWidget = () => {
     scrollToBottom();
   }, [messages]);
 
-  const validateEmail = (email: string) => {
+  const validateEmail = (emailStr: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+    return emailRegex.test(emailStr);
   };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -72,7 +72,6 @@ const OnboardingWidget = () => {
         return;
       }
 
-      // Email found, proceed to chat
       setWidgetState('CHAT');
     } catch (error) {
       console.error('Error:', error);
@@ -82,10 +81,22 @@ const OnboardingWidget = () => {
     }
   };
 
+  const saveMessage = async (convId: string, content: string, role: 'user' | 'assistant') => {
+    try {
+      await supabase.from('messages').insert({
+        conversation_id: convId,
+        content,
+        role,
+      });
+    } catch (error) {
+      console.error('Error saving message:', error);
+    }
+  };
+
   const sendToWebhook = async (message: string): Promise<string> => {
     try {
       const { data, error } = await supabase.functions.invoke('onboarding-webhook', {
-        body: { message, role: 'user', email: email.trim().toLowerCase() },
+        body: { message, role: 'user', email: email.trim().toLowerCase(), conversationId },
       });
 
       if (error) {
@@ -100,51 +111,120 @@ const OnboardingWidget = () => {
     }
   };
 
-  // Send initial message when chat starts
+  // Load or create conversation when chat starts
   useEffect(() => {
-    if (widgetState !== 'CHAT' || hasInitialized.current) return;
-    hasInitialized.current = true;
+    if (widgetState !== 'CHAT') return;
 
-    const sendInitialMessage = async () => {
-      const initialContent = 'Hola, quiero comenzar con mi onboarding';
-      
-      const userMessage: Message = {
-        id: Date.now().toString(),
-        content: initialContent,
-        role: 'user',
-        timestamp: new Date(),
-      };
-
-      setMessages([userMessage]);
-      setChatState('SENDING_INITIAL');
+    const loadOrCreateConversation = async () => {
+      const userEmail = email.trim().toLowerCase();
+      setChatState('LOADING_HISTORY');
 
       try {
-        const responseText = await sendToWebhook(initialContent);
-        const assistantMessage: Message = {
-          id: (Date.now() + 1).toString(),
-          content: responseText,
-          role: 'assistant',
-          timestamp: new Date(),
-        };
-        setMessages((prev) => [...prev, assistantMessage]);
-      } catch (error) {
-        const assistantMessage: Message = {
-          id: (Date.now() + 1).toString(),
-          content: '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.',
-          role: 'assistant',
-          timestamp: new Date(),
-        };
-        setMessages((prev) => [...prev, assistantMessage]);
-      }
+        // Check for existing conversation
+        const { data: existingConv, error: convError } = await supabase
+          .from('conversations')
+          .select('id')
+          .eq('email', userEmail)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
 
-      setChatState('USER_CAN_TYPE');
+        if (convError) {
+          console.error('Error fetching conversation:', convError);
+        }
+
+        let convId: string;
+
+        if (existingConv) {
+          convId = existingConv.id;
+          setConversationId(convId);
+
+          // Load existing messages
+          const { data: existingMessages, error: msgError } = await supabase
+            .from('messages')
+            .select('*')
+            .eq('conversation_id', convId)
+            .order('created_at', { ascending: true });
+
+          if (msgError) {
+            console.error('Error fetching messages:', msgError);
+          }
+
+          if (existingMessages && existingMessages.length > 0) {
+            const loadedMessages: Message[] = existingMessages.map((msg) => ({
+              id: msg.id,
+              content: msg.content,
+              role: msg.role as 'user' | 'assistant',
+              timestamp: new Date(msg.created_at),
+            }));
+            setMessages(loadedMessages);
+            setChatState('USER_CAN_TYPE');
+            return;
+          }
+        } else {
+          // Create new conversation
+          const { data: newConv, error: createError } = await supabase
+            .from('conversations')
+            .insert({ email: userEmail })
+            .select('id')
+            .single();
+
+          if (createError || !newConv) {
+            console.error('Error creating conversation:', createError);
+            setChatState('USER_CAN_TYPE');
+            return;
+          }
+
+          convId = newConv.id;
+          setConversationId(convId);
+        }
+
+        // Send initial message for new conversations
+        const initialContent = 'Hola, quiero comenzar con mi onboarding';
+        const userMessage: Message = {
+          id: Date.now().toString(),
+          content: initialContent,
+          role: 'user',
+          timestamp: new Date(),
+        };
+
+        setMessages([userMessage]);
+        setChatState('SENDING_INITIAL');
+        await saveMessage(convId, initialContent, 'user');
+
+        try {
+          const responseText = await sendToWebhook(initialContent);
+          const assistantMessage: Message = {
+            id: (Date.now() + 1).toString(),
+            content: responseText,
+            role: 'assistant',
+            timestamp: new Date(),
+          };
+          setMessages((prev) => [...prev, assistantMessage]);
+          await saveMessage(convId, responseText, 'assistant');
+        } catch (error) {
+          const fallbackMessage: Message = {
+            id: (Date.now() + 1).toString(),
+            content: '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.',
+            role: 'assistant',
+            timestamp: new Date(),
+          };
+          setMessages((prev) => [...prev, fallbackMessage]);
+          await saveMessage(convId, fallbackMessage.content, 'assistant');
+        }
+
+        setChatState('USER_CAN_TYPE');
+      } catch (error) {
+        console.error('Error in loadOrCreateConversation:', error);
+        setChatState('USER_CAN_TYPE');
+      }
     };
 
-    sendInitialMessage();
+    loadOrCreateConversation();
   }, [widgetState]);
 
   const handleSend = async () => {
-    if (!input.trim() || chatState !== 'USER_CAN_TYPE') return;
+    if (!input.trim() || chatState !== 'USER_CAN_TYPE' || !conversationId) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -156,6 +236,7 @@ const OnboardingWidget = () => {
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setChatState('WAITING_FOR_AI');
+    await saveMessage(conversationId, userMessage.content, 'user');
 
     try {
       const responseText = await sendToWebhook(userMessage.content);
@@ -166,14 +247,16 @@ const OnboardingWidget = () => {
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, assistantMessage]);
+      await saveMessage(conversationId, responseText, 'assistant');
     } catch (error) {
-      const assistantMessage: Message = {
+      const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         content: 'Error de conexión. Por favor, intenta de nuevo.',
         role: 'assistant',
         timestamp: new Date(),
       };
-      setMessages((prev) => [...prev, assistantMessage]);
+      setMessages((prev) => [...prev, errorMessage]);
+      await saveMessage(conversationId, errorMessage.content, 'assistant');
     }
 
     setChatState('USER_CAN_TYPE');
@@ -188,11 +271,11 @@ const OnboardingWidget = () => {
 
   const isInputDisabled = chatState !== 'USER_CAN_TYPE';
   const isWaitingForAI = chatState === 'SENDING_INITIAL' || chatState === 'WAITING_FOR_AI';
+  const isLoadingHistory = chatState === 'LOADING_HISTORY';
 
   if (widgetState === 'LOGIN') {
     return (
       <div className="flex flex-col h-full min-h-[400px] bg-background">
-        {/* Header */}
         <header className="flex items-center justify-center py-6 border-b border-border/50">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Logo" className="h-8 w-auto" />
@@ -203,7 +286,6 @@ const OnboardingWidget = () => {
           </div>
         </header>
 
-        {/* Login Form */}
         <div className="flex-1 flex items-center justify-center p-6">
           <form onSubmit={handleEmailSubmit} className="w-full max-w-sm space-y-4">
             <div className="text-center mb-6">
@@ -253,7 +335,6 @@ const OnboardingWidget = () => {
 
   return (
     <div className="flex flex-col h-full min-h-[400px] bg-background">
-      {/* Header */}
       <header className="flex items-center justify-center py-4 border-b border-border/50">
         <div className="flex items-center gap-3">
           <img src={logo} alt="Logo" className="h-8 w-auto" />
@@ -264,47 +345,53 @@ const OnboardingWidget = () => {
         </div>
       </header>
 
-      {/* Chat Area */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-          >
-            <div
-              className={`max-w-[85%] p-3 rounded-2xl transition-all ${
-                message.role === 'user'
-                  ? 'bg-primary/15 border border-primary/30 text-foreground'
-                  : 'bg-secondary text-secondary-foreground'
-              }`}
-            >
-              <p className="text-sm leading-relaxed">{message.content}</p>
-              <span className="text-xs text-muted-foreground mt-1 block opacity-70">
-                {message.timestamp.toLocaleTimeString('es-ES', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-              </span>
-            </div>
+        {isLoadingHistory ? (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            <span className="ml-2 text-muted-foreground">Cargando historial...</span>
           </div>
-        ))}
-        
-        {isWaitingForAI && (
-          <div className="flex justify-start">
-            <div className="bg-secondary p-3 rounded-2xl">
-              <div className="flex space-x-1.5">
-                <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+        ) : (
+          <>
+            {messages.map((message) => (
+              <div
+                key={message.id}
+                className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <div
+                  className={`max-w-[85%] p-3 rounded-2xl transition-all ${
+                    message.role === 'user'
+                      ? 'bg-primary/15 border border-primary/30 text-foreground'
+                      : 'bg-secondary text-secondary-foreground'
+                  }`}
+                >
+                  <p className="text-sm leading-relaxed">{message.content}</p>
+                  <span className="text-xs text-muted-foreground mt-1 block opacity-70">
+                    {message.timestamp.toLocaleTimeString('es-ES', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
               </div>
-            </div>
-          </div>
+            ))}
+
+            {isWaitingForAI && (
+              <div className="flex justify-start">
+                <div className="bg-secondary p-3 rounded-2xl">
+                  <div className="flex space-x-1.5">
+                    <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
         )}
-        
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Area */}
       <div className="p-3 border-t border-border/50">
         <div className="flex items-center gap-2">
           <input
