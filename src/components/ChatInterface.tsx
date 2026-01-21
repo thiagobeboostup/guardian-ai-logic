@@ -9,18 +9,16 @@ interface Message {
   timestamp: Date;
 }
 
+type ChatState = 'INITIAL' | 'SENDING_INITIAL' | 'WAITING_FOR_AI' | 'USER_CAN_TYPE';
+
+const WEBHOOK_URL = 'https://n8n-cloud-n8n.qfos9e.easypanel.host/webhook/onboarding-webhook';
+
 const ChatInterface = () => {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      content: '¡Hola! Soy tu asistente de onboarding. ¿En qué puedo ayudarte hoy?',
-      role: 'assistant',
-      timestamp: new Date(),
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
+  const [chatState, setChatState] = useState<ChatState>('INITIAL');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const hasInitialized = useRef(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -30,30 +28,121 @@ const ChatInterface = () => {
     scrollToBottom();
   }, [messages]);
 
+  // Send initial message on mount
+  useEffect(() => {
+    if (hasInitialized.current) return;
+    hasInitialized.current = true;
+
+    const sendInitialMessage = async () => {
+      const initialContent = 'Hola, quiero comenzar con mi onboarding';
+      
+      const userMessage: Message = {
+        id: Date.now().toString(),
+        content: initialContent,
+        role: 'user',
+        timestamp: new Date(),
+      };
+
+      setMessages([userMessage]);
+      setChatState('SENDING_INITIAL');
+
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ message: initialContent, role: 'user' }),
+        });
+
+        if (response.ok) {
+          const data = await response.text();
+          const assistantMessage: Message = {
+            id: (Date.now() + 1).toString(),
+            content: data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.',
+            role: 'assistant',
+            timestamp: new Date(),
+          };
+          setMessages((prev) => [...prev, assistantMessage]);
+        } else {
+          const assistantMessage: Message = {
+            id: (Date.now() + 1).toString(),
+            content: '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.',
+            role: 'assistant',
+            timestamp: new Date(),
+          };
+          setMessages((prev) => [...prev, assistantMessage]);
+        }
+      } catch (error) {
+        console.error('Error sending to webhook:', error);
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          content: '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.',
+          role: 'assistant',
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+      }
+
+      setChatState('USER_CAN_TYPE');
+    };
+
+    sendInitialMessage();
+  }, []);
+
   const handleSend = async () => {
-    if (!input.trim()) return;
+    if (!input.trim() || chatState !== 'USER_CAN_TYPE') return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
-      content: input,
+      content: input.trim(),
       role: 'user',
       timestamp: new Date(),
     };
 
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
-    setIsTyping(true);
+    setChatState('WAITING_FOR_AI');
 
-    setTimeout(() => {
+    try {
+      const response = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: userMessage.content, role: 'user' }),
+      });
+
+      if (response.ok) {
+        const data = await response.text();
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          content: data || 'Gracias por tu mensaje. Estoy procesando tu solicitud...',
+          role: 'assistant',
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+      } else {
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          content: 'Hubo un problema al procesar tu mensaje. Por favor, intenta de nuevo.',
+          role: 'assistant',
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+      }
+    } catch (error) {
+      console.error('Error sending to webhook:', error);
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
-        content: 'Gracias por tu mensaje. Estoy procesando tu solicitud...',
+        content: 'Error de conexión. Por favor, intenta de nuevo.',
         role: 'assistant',
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, assistantMessage]);
-      setIsTyping(false);
-    }, 1500);
+    }
+
+    setChatState('USER_CAN_TYPE');
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -62,6 +151,9 @@ const ChatInterface = () => {
       handleSend();
     }
   };
+
+  const isInputDisabled = chatState !== 'USER_CAN_TYPE';
+  const isWaitingForAI = chatState === 'SENDING_INITIAL' || chatState === 'WAITING_FOR_AI';
 
   return (
     <div className="flex flex-col h-screen bg-background">
@@ -101,7 +193,7 @@ const ChatInterface = () => {
           </div>
         ))}
         
-        {isTyping && (
+        {isWaitingForAI && (
           <div className="flex justify-start">
             <div className="bg-secondary p-4 rounded-2xl">
               <div className="flex space-x-1.5">
@@ -125,13 +217,14 @@ const ChatInterface = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyPress}
-              placeholder="Escribe tu mensaje..."
-              className="w-full bg-secondary/80 border border-border rounded-xl px-5 py-3.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-secondary transition-all duration-200"
+              disabled={isInputDisabled}
+              placeholder={isInputDisabled ? 'Esperando respuesta...' : 'Escribe tu mensaje...'}
+              className="w-full bg-secondary/80 border border-border rounded-xl px-5 py-3.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-secondary transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </div>
           <button
             onClick={handleSend}
-            disabled={!input.trim()}
+            disabled={!input.trim() || isInputDisabled}
             className="p-3.5 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed rounded-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
           >
             <Send className="w-5 h-5 text-primary-foreground" />
