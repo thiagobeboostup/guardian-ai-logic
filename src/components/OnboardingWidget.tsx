@@ -292,7 +292,7 @@ const OnboardingWidget = () => {
         <div className="flex-1 flex items-center justify-center p-6">
           <form onSubmit={handleEmailSubmit} className="w-full max-w-sm space-y-4">
             <div className="text-center mb-6">
-              <img src={logo} alt="Logo" className="h-12 w-auto mx-auto mb-4" />
+              <img src={logo} alt="Logo" className="h-16 w-auto mx-auto mb-4" />
               <h2 className="text-xl font-medium text-foreground mb-2">Bienvenido</h2>
               <p className="text-sm text-muted-foreground">Ingresa tu email para comenzar</p>
             </div>
