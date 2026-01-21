@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import logo from '@/assets/logo.png';
 import { Send } from 'lucide-react';
 
 interface Message {
@@ -65,11 +66,14 @@ const ChatInterface = () => {
   return (
     <div className="flex flex-col h-screen bg-background">
       {/* Header */}
-      <header className="flex items-center justify-center py-8 border-b border-border/50">
-        <h1 className="font-display text-3xl md:text-4xl font-semibold tracking-wide">
-          <span className="text-foreground">ON</span>
-          <span className="text-primary subtle-glow">BOARDING</span>
-        </h1>
+      <header className="flex items-center justify-center py-6 border-b border-border/50">
+        <div className="flex items-center gap-4">
+          <img src={logo} alt="Logo" className="h-10 md:h-12 w-auto" />
+          <h1 className="font-display text-3xl md:text-4xl font-semibold tracking-wide">
+            <span className="text-foreground">ON</span>
+            <span className="text-primary subtle-glow">BOARDING</span>
+          </h1>
+        </div>
       </header>
 
       {/* Chat Area */}
