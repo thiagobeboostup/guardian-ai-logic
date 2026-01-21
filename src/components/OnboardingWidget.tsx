@@ -11,7 +11,7 @@ interface Message {
 }
 
 type WidgetState = 'LOGIN' | 'CHAT';
-type ChatState = 'LOADING_HISTORY' | 'SENDING_INITIAL' | 'WAITING_FOR_AI' | 'USER_CAN_TYPE';
+type ChatState = 'LOADING_HISTORY' | 'READY_TO_START' | 'SENDING_INITIAL' | 'WAITING_FOR_AI' | 'USER_CAN_TYPE';
 
 const OnboardingWidget = () => {
   const [widgetState, setWidgetState] = useState<WidgetState>('LOGIN');
@@ -171,57 +171,59 @@ const OnboardingWidget = () => {
 
           if (createError || !newConv) {
             console.error('Error creating conversation:', createError);
-            setChatState('USER_CAN_TYPE');
+            setChatState('READY_TO_START');
             return;
           }
 
           convId = newConv.id;
           setConversationId(convId);
-        }
-
-        // Send initial message for new conversations
-        const initialContent = 'Hola, quiero comenzar con mi onboarding';
-        const userMessage: Message = {
-          id: Date.now().toString(),
-          content: initialContent,
-          role: 'user',
-          timestamp: new Date(),
-        };
-
-        setMessages([userMessage]);
-        setChatState('SENDING_INITIAL');
-        await saveMessage(convId, initialContent, 'user');
-
-        try {
-          const responseText = await sendToWebhook(initialContent);
-          const assistantMessage: Message = {
-            id: (Date.now() + 1).toString(),
-            content: responseText,
-            role: 'assistant',
-            timestamp: new Date(),
-          };
-          setMessages((prev) => [...prev, assistantMessage]);
-          await saveMessage(convId, responseText, 'assistant');
-        } catch (error) {
-          const fallbackMessage: Message = {
-            id: (Date.now() + 1).toString(),
-            content: '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.',
-            role: 'assistant',
-            timestamp: new Date(),
-          };
-          setMessages((prev) => [...prev, fallbackMessage]);
-          await saveMessage(convId, fallbackMessage.content, 'assistant');
+          // Show button to start conversation
+          setChatState('READY_TO_START');
+          return;
         }
 
         setChatState('USER_CAN_TYPE');
       } catch (error) {
         console.error('Error in loadOrCreateConversation:', error);
-        setChatState('USER_CAN_TYPE');
+        setChatState('READY_TO_START');
       }
     };
 
     loadOrCreateConversation();
   }, [widgetState]);
+
+  const handleStartOnboarding = async () => {
+    if (!conversationId) return;
+
+    const initialContent = 'Hola, quiero comenzar con mi onboarding';
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      content: initialContent,
+      role: 'user',
+      timestamp: new Date(),
+    };
+
+    setMessages([userMessage]);
+    setChatState('SENDING_INITIAL');
+    await saveMessage(conversationId, initialContent, 'user');
+
+    try {
+      const responseText = await sendToWebhook(initialContent);
+      const assistantMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        content: responseText,
+        role: 'assistant',
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, assistantMessage]);
+      await saveMessage(conversationId, responseText, 'assistant');
+    } catch (error) {
+      console.error('Error starting onboarding:', error);
+      // No fallback message - just let user try again
+    }
+
+    setChatState('USER_CAN_TYPE');
+  };
 
   const handleSend = async () => {
     if (!input.trim() || chatState !== 'USER_CAN_TYPE' || !conversationId) return;
@@ -272,6 +274,7 @@ const OnboardingWidget = () => {
   const isInputDisabled = chatState !== 'USER_CAN_TYPE';
   const isWaitingForAI = chatState === 'SENDING_INITIAL' || chatState === 'WAITING_FOR_AI';
   const isLoadingHistory = chatState === 'LOADING_HISTORY';
+  const isReadyToStart = chatState === 'READY_TO_START';
 
   if (widgetState === 'LOGIN') {
     return (
@@ -350,6 +353,16 @@ const OnboardingWidget = () => {
           <div className="flex items-center justify-center py-8">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
             <span className="ml-2 text-muted-foreground">Cargando historial...</span>
+          </div>
+        ) : isReadyToStart ? (
+          <div className="flex-1 flex items-center justify-center py-8">
+            <button
+              onClick={handleStartOnboarding}
+              className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-xl px-6 py-3 transition-all duration-200"
+            >
+              Comenzar Onboarding
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         ) : (
           <>
