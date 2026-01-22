@@ -1,7 +1,8 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import logo from '@/assets/logo.png';
 import { Send, ArrowRight, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import OnboardingProgress from './OnboardingProgress';
 
 interface Message {
   id: string;
@@ -276,6 +277,12 @@ const OnboardingWidget = () => {
   const isLoadingHistory = chatState === 'LOADING_HISTORY';
   const isReadyToStart = chatState === 'READY_TO_START';
 
+  // Count user messages for progress calculation
+  const userMessageCount = useMemo(() => 
+    messages.filter(m => m.role === 'user').length, 
+    [messages]
+  );
+
   if (widgetState === 'LOGIN') {
     return (
       <div className="flex flex-col h-full min-h-[400px] bg-background">
@@ -348,6 +355,11 @@ const OnboardingWidget = () => {
           </h1>
         </div>
       </header>
+
+      {/* Progress bar - only show when chat has started */}
+      {messages.length > 0 && !isLoadingHistory && (
+        <OnboardingProgress userMessageCount={userMessageCount} />
+      )}
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {isLoadingHistory ? (
