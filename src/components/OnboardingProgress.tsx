@@ -35,27 +35,18 @@ const OnboardingProgress = ({
       
       <Progress value={progress} className="h-2 mb-2" />
       
-      <div className="flex justify-between">
+      <div className="flex justify-between px-2">
         {BLOCKS.map((block, index) => (
           <div 
             key={block.name}
-            className={`flex flex-col items-center ${
-              index + 1 <= currentBlock 
-                ? 'text-primary' 
-                : 'text-muted-foreground/50'
-            }`}
-          >
-            <div 
-              className={`w-2 h-2 rounded-full mb-1 ${
-                index + 1 < currentBlock 
-                  ? 'bg-primary' 
-                  : index + 1 === currentBlock 
-                    ? 'bg-primary animate-pulse' 
-                    : 'bg-muted-foreground/30'
-              }`} 
-            />
-            <span className="text-[10px] font-medium">{block.name}</span>
-          </div>
+            className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+              index + 1 < currentBlock 
+                ? 'bg-primary' 
+                : index + 1 === currentBlock 
+                  ? 'bg-primary animate-pulse' 
+                  : 'bg-muted-foreground/30'
+            }`} 
+          />
         ))}
       </div>
     </div>
