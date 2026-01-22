@@ -33,17 +33,17 @@ const OnboardingProgress = ({
         </span>
       </div>
       
-      <Progress value={progress} className="h-2 mb-2" />
+      <Progress value={progress} className="h-2 mb-2 [&>div]:shadow-[0_0_8px_hsl(var(--primary)/0.5)]" />
       
       <div className="flex justify-between px-2">
         {BLOCKS.map((block, index) => (
           <div 
             key={block.name}
-            className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+            className={`w-2.5 h-2.5 rounded-full transition-all duration-500 ${
               index + 1 < currentBlock 
-                ? 'bg-primary' 
+                ? 'bg-primary shadow-[0_0_6px_hsl(var(--primary)/0.6)]' 
                 : index + 1 === currentBlock 
-                  ? 'bg-primary animate-pulse' 
+                  ? 'bg-primary shadow-[0_0_6px_hsl(var(--primary)/0.6)] animate-[pulse_3s_ease-in-out_infinite]' 
                   : 'bg-muted-foreground/30'
             }`} 
           />
