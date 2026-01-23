@@ -194,17 +194,17 @@ const OnboardingWidget = () => {
   }, [widgetState]);
 
   const businessTypes = [
-    { id: 'marca-personal', label: 'Marca Personal / Infoproductor', description: 'Cursos, mentorías, programas digitales', icon: User },
-    { id: 'b2c', label: 'Servicios B2C', description: 'Coaching, consultoría, freelance', icon: Users },
-    { id: 'b2b', label: 'B2B', description: 'Servicios o productos a empresas', icon: Building2 },
-    { id: 'local', label: 'Negocio Local', description: 'Establecimiento físico o zona geográfica', icon: MapPin },
-    { id: 'ecommerce', label: 'Ecommerce', description: 'Productos físicos online', icon: ShoppingBag },
+    { id: 'marca-personal', letter: 'A', label: 'Marca Personal / Infoproductor', description: 'Cursos, mentorías, programas digitales', icon: User },
+    { id: 'b2c', letter: 'B', label: 'Servicios B2C', description: 'Coaching, consultoría, freelance', icon: Users },
+    { id: 'b2b', letter: 'C', label: 'B2B', description: 'Servicios o productos a empresas', icon: Building2 },
+    { id: 'local', letter: 'D', label: 'Negocio Local', description: 'Establecimiento físico o zona geográfica', icon: MapPin },
+    { id: 'ecommerce', letter: 'E', label: 'Ecommerce', description: 'Productos físicos online', icon: ShoppingBag },
   ];
 
   const handleSelectBusinessType = async (businessType: typeof businessTypes[0]) => {
     if (!conversationId) return;
 
-    const initialContent = `Mi tipo de negocio es: ${businessType.label}`;
+    const initialContent = `${businessType.letter}) ${businessType.label}`;
     const userMessage: Message = {
       id: Date.now().toString(),
       content: initialContent,
