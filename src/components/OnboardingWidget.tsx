@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import logo from '@/assets/logo.png';
-import { Send, ArrowRight, Loader2 } from 'lucide-react';
+import { Send, ArrowRight, Loader2, User, Users, Building2, MapPin, ShoppingBag } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import OnboardingProgress from './OnboardingProgress';
 
@@ -193,10 +193,18 @@ const OnboardingWidget = () => {
     loadOrCreateConversation();
   }, [widgetState]);
 
-  const handleStartOnboarding = async () => {
+  const businessTypes = [
+    { id: 'marca-personal', label: 'Marca Personal / Infoproductor', description: 'Cursos, mentorías, programas digitales', icon: User },
+    { id: 'b2c', label: 'Servicios B2C', description: 'Coaching, consultoría, freelance', icon: Users },
+    { id: 'b2b', label: 'B2B', description: 'Servicios o productos a empresas', icon: Building2 },
+    { id: 'local', label: 'Negocio Local', description: 'Establecimiento físico o zona geográfica', icon: MapPin },
+    { id: 'ecommerce', label: 'Ecommerce', description: 'Productos físicos online', icon: ShoppingBag },
+  ];
+
+  const handleSelectBusinessType = async (businessType: typeof businessTypes[0]) => {
     if (!conversationId) return;
 
-    const initialContent = 'Hola, quiero comenzar con mi onboarding';
+    const initialContent = `Mi tipo de negocio es: ${businessType.label}`;
     const userMessage: Message = {
       id: Date.now().toString(),
       content: initialContent,
@@ -220,7 +228,6 @@ const OnboardingWidget = () => {
       await saveMessage(conversationId, responseText, 'assistant');
     } catch (error) {
       console.error('Error starting onboarding:', error);
-      // No fallback message - just let user try again
     }
 
     setChatState('USER_CAN_TYPE');
@@ -368,14 +375,30 @@ const OnboardingWidget = () => {
             <span className="ml-2 text-muted-foreground">Cargando historial...</span>
           </div>
         ) : isReadyToStart ? (
-          <div className="flex-1 flex items-center justify-center py-8">
-            <button
-              onClick={handleStartOnboarding}
-              className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-xl px-6 py-3 transition-all duration-200"
-            >
-              Comenzar Onboarding
-              <ArrowRight className="w-4 h-4" />
-            </button>
+          <div className="flex-1 flex flex-col items-center justify-center py-6 px-2">
+            <h3 className="text-lg font-medium text-foreground mb-1">¿Cuál es tu tipo de negocio?</h3>
+            <p className="text-sm text-muted-foreground mb-5">Selecciona una opción para comenzar</p>
+            <div className="w-full max-w-md space-y-2.5">
+              {businessTypes.map((type) => {
+                const Icon = type.icon;
+                return (
+                  <button
+                    key={type.id}
+                    onClick={() => handleSelectBusinessType(type)}
+                    className="w-full flex items-center gap-4 p-4 bg-secondary/60 hover:bg-secondary border border-border/50 hover:border-primary/40 rounded-xl transition-all duration-200 group text-left"
+                  >
+                    <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center group-hover:bg-primary/20 group-hover:border-primary/40 transition-all duration-200">
+                      <Icon className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-foreground text-sm">{type.label}</p>
+                      <p className="text-xs text-muted-foreground truncate">{type.description}</p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all duration-200" />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         ) : (
           <>
