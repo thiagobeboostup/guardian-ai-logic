@@ -24,6 +24,7 @@ const OnboardingWidget = () => {
   const [input, setInput] = useState('');
   const [chatState, setChatState] = useState<ChatState>('LOADING_HISTORY');
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [selectedCategoria, setSelectedCategoria] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -211,6 +212,7 @@ const OnboardingWidget = () => {
     if (!conversationId) return;
 
     const categoria = `${businessType.letter}) ${businessType.label}`;
+    setSelectedCategoria(categoria);
     const initialContent = `Seleccioné: ${businessType.label}`;
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -256,7 +258,7 @@ const OnboardingWidget = () => {
     await saveMessage(conversationId, userMessage.content, 'user');
 
     try {
-      const responseText = await sendToWebhook(userMessage.content);
+      const responseText = await sendToWebhook(userMessage.content, selectedCategoria || undefined);
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         content: responseText,
