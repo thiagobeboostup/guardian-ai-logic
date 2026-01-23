@@ -95,6 +95,14 @@ const OnboardingWidget = () => {
     }
   };
 
+  const saveCategoria = async (convId: string, categoria: string) => {
+    try {
+      await supabase.from('conversations').update({ categoria }).eq('id', convId);
+    } catch (error) {
+      console.error('Error saving categoria:', error);
+    }
+  };
+
   const sendToWebhook = async (message: string, categoria: string | null): Promise<string> => {
     try {
       const { data, error } = await supabase.functions.invoke('onboarding-webhook', {
@@ -131,7 +139,7 @@ const OnboardingWidget = () => {
         // Check for existing conversation
         const { data: existingConv, error: convError } = await supabase
           .from('conversations')
-          .select('id')
+          .select('id, categoria')
           .eq('email', userEmail)
           .order('created_at', { ascending: false })
           .limit(1)
@@ -146,6 +154,11 @@ const OnboardingWidget = () => {
         if (existingConv) {
           convId = existingConv.id;
           setConversationId(convId);
+          
+          // Load saved categoria if exists
+          if (existingConv.categoria) {
+            setSelectedCategoria(existingConv.categoria);
+          }
 
           // Load existing messages
           const { data: existingMessages, error: msgError } = await supabase
@@ -213,6 +226,8 @@ const OnboardingWidget = () => {
 
     const categoria = `${businessType.letter}) ${businessType.label}`;
     setSelectedCategoria(categoria);
+    await saveCategoria(conversationId, categoria);
+    
     const initialContent = `Seleccioné: ${businessType.label}`;
     const userMessage: Message = {
       id: Date.now().toString(),
