@@ -11,7 +11,7 @@ interface Message {
   timestamp: Date;
 }
 
-type WidgetState = 'LOGIN' | 'CHAT';
+type WidgetState = 'LOGIN' | 'INTRO' | 'CHAT';
 type ChatState = 'LOADING_HISTORY' | 'READY_TO_START' | 'SENDING_INITIAL' | 'WAITING_FOR_AI' | 'USER_CAN_TYPE';
 
 const OnboardingWidget = () => {
@@ -74,7 +74,7 @@ const OnboardingWidget = () => {
         return;
       }
 
-      setWidgetState('CHAT');
+      setWidgetState('INTRO');
     } catch (error) {
       console.error('Error:', error);
       setEmailError('Error de conexión. Intenta de nuevo.');
@@ -127,7 +127,6 @@ const OnboardingWidget = () => {
     }
   };
 
-  // Load or create conversation when chat starts
   useEffect(() => {
     if (widgetState !== 'CHAT') return;
 
@@ -370,6 +369,107 @@ const OnboardingWidget = () => {
               )}
             </button>
           </form>
+        </div>
+      </div>
+    );
+  }
+
+  if (widgetState === 'INTRO') {
+    return (
+      <div className="flex flex-col h-full min-h-[400px] bg-background">
+        <header className="flex items-center justify-center py-6 border-b border-border/50">
+          <div className="flex items-center gap-3">
+            <img src={logo} alt="Logo" className="h-8 w-auto" />
+            <h1 className="font-display text-2xl font-semibold tracking-wide">
+              <span className="text-foreground">ON</span>
+              <span className="text-primary subtle-glow">BOARDING</span>
+            </h1>
+          </div>
+        </header>
+
+        <div className="flex-1 overflow-y-auto p-6">
+          <div className="max-w-2xl mx-auto space-y-6">
+            <div className="text-center mb-6">
+              <h2 className="text-xl font-semibold text-foreground mb-2">
+                Bienvenido al Onboarding
+              </h2>
+            </div>
+
+            <p className="text-foreground leading-relaxed">
+              Este onboarding es el punto de partida de todo el trabajo que vamos a hacer juntos.
+            </p>
+
+            <p className="text-muted-foreground leading-relaxed">
+              Durante aproximadamente 1 hora, te haremos una serie de preguntas clave que nos permitirán entender tu negocio en profundidad y evitar hasta 8 horas de reuniones innecesarias más adelante. Aquí no venimos a improvisar, venimos a construir una estrategia con cabeza.
+            </p>
+
+            <p className="text-foreground font-medium">
+              De este proceso vamos a sacar tres pilares fundamentales:
+            </p>
+
+            <div className="space-y-4">
+              <div className="bg-secondary/60 border border-border/50 rounded-xl p-4">
+                <h3 className="text-primary font-semibold mb-2">🎯 Buyer Persona</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Definiremos con claridad quién es tu cliente ideal: qué le duele, qué desea, cómo decide y por qué te compra. Esto nos permite crear mensajes, anuncios y embudos que conecten de verdad y no disparen a ciegas.
+                </p>
+              </div>
+
+              <div className="bg-secondary/60 border border-border/50 rounded-xl p-4">
+                <h3 className="text-primary font-semibold mb-2">💡 Oferta</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Aterrizaremos exactamente qué vendes, cómo lo vendes y por qué alguien debería elegirte a ti y no a la competencia. Ajustar la oferta es clave para mejorar conversiones sin necesidad de aumentar presupuesto.
+                </p>
+              </div>
+
+              <div className="bg-secondary/60 border border-border/50 rounded-xl p-4">
+                <h3 className="text-primary font-semibold mb-2">📈 Pipeline</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Diseñaremos el recorrido completo del lead desde que entra hasta que se convierte en cliente (y más allá). Esto nos permite automatizar, medir y escalar sin perder control.
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
+              <p className="text-foreground font-medium mb-3">Con toda esta información podremos:</p>
+              <ul className="space-y-2 text-muted-foreground text-sm">
+                <li className="flex items-start gap-2">
+                  <span className="text-primary">✓</span>
+                  Plantear una estrategia realista y accionable
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-primary">✓</span>
+                  Definir benchmarks claros desde el inicio
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-primary">✓</span>
+                  Saber qué optimizar, cuándo hacerlo y por qué
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-primary">✓</span>
+                  Enfocar el crecimiento con datos, no con suposiciones
+                </li>
+              </ul>
+            </div>
+
+            <p className="text-foreground leading-relaxed">
+              Cuanto más preciso seas en tus respuestas, más rápido y más lejos podremos llegar juntos.
+            </p>
+
+            <p className="text-primary font-medium italic text-center">
+              Este onboarding no es burocracia: es el mapa antes de empezar el viaje 🗺️
+            </p>
+          </div>
+        </div>
+
+        <div className="p-4 border-t border-border/50">
+          <button
+            onClick={() => setWidgetState('CHAT')}
+            className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-xl px-4 py-3 transition-all duration-200"
+          >
+            Siguiente
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </div>
     );
