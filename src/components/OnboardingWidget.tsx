@@ -3,77 +3,63 @@ import logo from '@/assets/logo.png';
 import { Send, ArrowRight, Loader2, User, Users, Building2, MapPin, ShoppingBag } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import OnboardingProgress from './OnboardingProgress';
-
 interface Message {
   id: string;
   content: string;
   role: 'user' | 'assistant';
   timestamp: Date;
 }
-
 type WidgetState = 'LOGIN' | 'INTRO' | 'CHAT';
 type ChatState = 'LOADING_HISTORY' | 'READY_TO_START' | 'SENDING_INITIAL' | 'WAITING_FOR_AI' | 'USER_CAN_TYPE';
-
 const OnboardingWidget = () => {
   const [widgetState, setWidgetState] = useState<WidgetState>('LOGIN');
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
-  
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [chatState, setChatState] = useState<ChatState>('LOADING_HISTORY');
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [selectedCategoria, setSelectedCategoria] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({
+      behavior: 'smooth'
+    });
   };
-
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
-
   const validateEmail = (emailStr: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(emailStr);
   };
-
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setEmailError('');
-
     if (!email.trim()) {
       setEmailError('Por favor, ingresa tu email');
       return;
     }
-
     if (!validateEmail(email.trim())) {
       setEmailError('Por favor, ingresa un email válido');
       return;
     }
-
     setIsCheckingEmail(true);
-
     try {
-      const { data, error } = await supabase
-        .from('allowed_emails')
-        .select('email')
-        .eq('email', email.trim().toLowerCase())
-        .maybeSingle();
-
+      const {
+        data,
+        error
+      } = await supabase.from('allowed_emails').select('email').eq('email', email.trim().toLowerCase()).maybeSingle();
       if (error) {
         console.error('Error checking email:', error);
         setEmailError('Error al verificar el email. Intenta de nuevo.');
         return;
       }
-
       if (!data) {
         setEmailError('Este email no está autorizado para el onboarding');
         return;
       }
-
       setWidgetState('INTRO');
     } catch (error) {
       console.error('Error:', error);
@@ -82,100 +68,92 @@ const OnboardingWidget = () => {
       setIsCheckingEmail(false);
     }
   };
-
   const saveMessage = async (convId: string, content: string, role: 'user' | 'assistant') => {
     try {
       await supabase.from('messages').insert({
         conversation_id: convId,
         content,
-        role,
+        role
       });
     } catch (error) {
       console.error('Error saving message:', error);
     }
   };
-
   const saveCategoria = async (convId: string, categoria: string) => {
     try {
-      await supabase.from('conversations').update({ categoria }).eq('id', convId);
+      await supabase.from('conversations').update({
+        categoria
+      }).eq('id', convId);
     } catch (error) {
       console.error('Error saving categoria:', error);
     }
   };
-
   const sendToWebhook = async (message: string, categoria: string | null): Promise<string> => {
     try {
-      const { data, error } = await supabase.functions.invoke('onboarding-webhook', {
-        body: { 
-          message, 
-          role: 'user', 
-          email: email.trim().toLowerCase(), 
+      const {
+        data,
+        error
+      } = await supabase.functions.invoke('onboarding-webhook', {
+        body: {
+          message,
+          role: 'user',
+          email: email.trim().toLowerCase(),
           conversationId,
           categoria: categoria || null
-        },
+        }
       });
-
       if (error) {
         console.error('Edge function error:', error);
         throw error;
       }
-
       return data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.';
     } catch (error) {
       console.error('Error sending to webhook:', error);
       throw error;
     }
   };
-
   useEffect(() => {
     if (widgetState !== 'CHAT') return;
-
     const loadOrCreateConversation = async () => {
       const userEmail = email.trim().toLowerCase();
       setChatState('LOADING_HISTORY');
-
       try {
         // Check for existing conversation
-        const { data: existingConv, error: convError } = await supabase
-          .from('conversations')
-          .select('id, categoria')
-          .eq('email', userEmail)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
+        const {
+          data: existingConv,
+          error: convError
+        } = await supabase.from('conversations').select('id, categoria').eq('email', userEmail).order('created_at', {
+          ascending: false
+        }).limit(1).maybeSingle();
         if (convError) {
           console.error('Error fetching conversation:', convError);
         }
-
         let convId: string;
-
         if (existingConv) {
           convId = existingConv.id;
           setConversationId(convId);
-          
+
           // Load saved categoria if exists
           if (existingConv.categoria) {
             setSelectedCategoria(existingConv.categoria);
           }
 
           // Load existing messages
-          const { data: existingMessages, error: msgError } = await supabase
-            .from('messages')
-            .select('*')
-            .eq('conversation_id', convId)
-            .order('created_at', { ascending: true });
-
+          const {
+            data: existingMessages,
+            error: msgError
+          } = await supabase.from('messages').select('*').eq('conversation_id', convId).order('created_at', {
+            ascending: true
+          });
           if (msgError) {
             console.error('Error fetching messages:', msgError);
           }
-
           if (existingMessages && existingMessages.length > 0) {
-            const loadedMessages: Message[] = existingMessages.map((msg) => ({
+            const loadedMessages: Message[] = existingMessages.map(msg => ({
               id: msg.id,
               content: msg.content,
               role: msg.role as 'user' | 'assistant',
-              timestamp: new Date(msg.created_at),
+              timestamp: new Date(msg.created_at)
             }));
             setMessages(loadedMessages);
             setChatState('USER_CAN_TYPE');
@@ -183,139 +161,141 @@ const OnboardingWidget = () => {
           }
         } else {
           // Create new conversation
-          const { data: newConv, error: createError } = await supabase
-            .from('conversations')
-            .insert({ email: userEmail })
-            .select('id')
-            .single();
-
+          const {
+            data: newConv,
+            error: createError
+          } = await supabase.from('conversations').insert({
+            email: userEmail
+          }).select('id').single();
           if (createError || !newConv) {
             console.error('Error creating conversation:', createError);
             setChatState('READY_TO_START');
             return;
           }
-
           convId = newConv.id;
           setConversationId(convId);
           // Show button to start conversation
           setChatState('READY_TO_START');
           return;
         }
-
         setChatState('USER_CAN_TYPE');
       } catch (error) {
         console.error('Error in loadOrCreateConversation:', error);
         setChatState('READY_TO_START');
       }
     };
-
     loadOrCreateConversation();
   }, [widgetState]);
-
-  const businessTypes = [
-    { id: 'marca-personal', letter: 'A', label: 'Marca Personal / Infoproductor', description: 'Cursos, mentorías, programas digitales', icon: User },
-    { id: 'b2c', letter: 'B', label: 'Servicios B2C', description: 'Coaching, consultoría, freelance', icon: Users },
-    { id: 'b2b', letter: 'C', label: 'B2B', description: 'Servicios o productos a empresas', icon: Building2 },
-    { id: 'local', letter: 'D', label: 'Negocio Local', description: 'Establecimiento físico o zona geográfica', icon: MapPin },
-    { id: 'ecommerce', letter: 'E', label: 'Ecommerce', description: 'Productos físicos online', icon: ShoppingBag },
-  ];
-
+  const businessTypes = [{
+    id: 'marca-personal',
+    letter: 'A',
+    label: 'Marca Personal / Infoproductor',
+    description: 'Cursos, mentorías, programas digitales',
+    icon: User
+  }, {
+    id: 'b2c',
+    letter: 'B',
+    label: 'Servicios B2C',
+    description: 'Coaching, consultoría, freelance',
+    icon: Users
+  }, {
+    id: 'b2b',
+    letter: 'C',
+    label: 'B2B',
+    description: 'Servicios o productos a empresas',
+    icon: Building2
+  }, {
+    id: 'local',
+    letter: 'D',
+    label: 'Negocio Local',
+    description: 'Establecimiento físico o zona geográfica',
+    icon: MapPin
+  }, {
+    id: 'ecommerce',
+    letter: 'E',
+    label: 'Ecommerce',
+    description: 'Productos físicos online',
+    icon: ShoppingBag
+  }];
   const handleSelectBusinessType = async (businessType: typeof businessTypes[0]) => {
     if (!conversationId) return;
-
     const categoria = `${businessType.letter}) ${businessType.label}`;
     setSelectedCategoria(categoria);
     await saveCategoria(conversationId, categoria);
-    
     const initialContent = `Seleccioné: ${businessType.label}`;
     const userMessage: Message = {
       id: Date.now().toString(),
       content: initialContent,
       role: 'user',
-      timestamp: new Date(),
+      timestamp: new Date()
     };
-
     setMessages([userMessage]);
     setChatState('SENDING_INITIAL');
     await saveMessage(conversationId, initialContent, 'user');
-
     try {
       const responseText = await sendToWebhook(initialContent, categoria);
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         content: responseText,
         role: 'assistant',
-        timestamp: new Date(),
+        timestamp: new Date()
       };
-      setMessages((prev) => [...prev, assistantMessage]);
+      setMessages(prev => [...prev, assistantMessage]);
       await saveMessage(conversationId, responseText, 'assistant');
     } catch (error) {
       console.error('Error starting onboarding:', error);
     }
-
     setChatState('USER_CAN_TYPE');
   };
-
   const handleSend = async () => {
     if (!input.trim() || chatState !== 'USER_CAN_TYPE' || !conversationId) return;
-
     const userMessage: Message = {
       id: Date.now().toString(),
       content: input.trim(),
       role: 'user',
-      timestamp: new Date(),
+      timestamp: new Date()
     };
-
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages(prev => [...prev, userMessage]);
     setInput('');
     setChatState('WAITING_FOR_AI');
     await saveMessage(conversationId, userMessage.content, 'user');
-
     try {
       const responseText = await sendToWebhook(userMessage.content, selectedCategoria);
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         content: responseText,
         role: 'assistant',
-        timestamp: new Date(),
+        timestamp: new Date()
       };
-      setMessages((prev) => [...prev, assistantMessage]);
+      setMessages(prev => [...prev, assistantMessage]);
       await saveMessage(conversationId, responseText, 'assistant');
     } catch (error) {
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         content: 'Error de conexión. Por favor, intenta de nuevo.',
         role: 'assistant',
-        timestamp: new Date(),
+        timestamp: new Date()
       };
-      setMessages((prev) => [...prev, errorMessage]);
+      setMessages(prev => [...prev, errorMessage]);
       await saveMessage(conversationId, errorMessage.content, 'assistant');
     }
-
     setChatState('USER_CAN_TYPE');
   };
-
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
     }
   };
-
   const isInputDisabled = chatState !== 'USER_CAN_TYPE';
   const isWaitingForAI = chatState === 'SENDING_INITIAL' || chatState === 'WAITING_FOR_AI';
   const isLoadingHistory = chatState === 'LOADING_HISTORY';
   const isReadyToStart = chatState === 'READY_TO_START';
 
   // Count user messages for progress calculation
-  const userMessageCount = useMemo(() => 
-    messages.filter(m => m.role === 'user').length, 
-    [messages]
-  );
-
+  const userMessageCount = useMemo(() => messages.filter(m => m.role === 'user').length, [messages]);
   if (widgetState === 'LOGIN') {
-    return (
-      <div className="flex flex-col h-full min-h-[400px] bg-background">
+    return <div className="flex flex-col h-full min-h-[400px] bg-background">
         <header className="flex items-center justify-center py-6 border-b border-border/50">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Logo" className="h-8 w-auto" />
@@ -335,48 +315,28 @@ const OnboardingWidget = () => {
             </div>
 
             <div className="space-y-2">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setEmailError('');
-                }}
-                placeholder="tu@email.com"
-                className="w-full bg-secondary/80 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-secondary transition-all duration-200"
-                disabled={isCheckingEmail}
-              />
-              {emailError && (
-                <p className="text-sm text-destructive px-1">{emailError}</p>
-              )}
+              <input type="email" value={email} onChange={e => {
+              setEmail(e.target.value);
+              setEmailError('');
+            }} placeholder="tu@email.com" className="w-full bg-secondary/80 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-secondary transition-all duration-200" disabled={isCheckingEmail} />
+              {emailError && <p className="text-sm text-destructive px-1">{emailError}</p>}
             </div>
 
-            <button
-              type="submit"
-              disabled={isCheckingEmail || !email.trim()}
-              className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed text-primary-foreground font-medium rounded-xl px-4 py-3 transition-all duration-200"
-            >
-              {isCheckingEmail ? (
-                <>
+            <button type="submit" disabled={isCheckingEmail || !email.trim()} className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed text-primary-foreground font-medium rounded-xl px-4 py-3 transition-all duration-200">
+              {isCheckingEmail ? <>
                   <Loader2 className="w-4 h-4 animate-spin" />
                   Verificando...
-                </>
-              ) : (
-                <>
+                </> : <>
                   Continuar
                   <ArrowRight className="w-4 h-4" />
-                </>
-              )}
+                </>}
             </button>
           </form>
         </div>
-      </div>
-    );
+      </div>;
   }
-
   if (widgetState === 'INTRO') {
-    return (
-      <div className="flex flex-col h-full min-h-[400px] bg-background">
+    return <div className="flex flex-col h-full min-h-[400px] bg-background">
         <header className="flex items-center justify-center py-6 border-b border-border/50">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Logo" className="h-8 w-auto" />
@@ -463,20 +423,14 @@ const OnboardingWidget = () => {
         </div>
 
         <div className="p-4 border-t border-border/50">
-          <button
-            onClick={() => setWidgetState('CHAT')}
-            className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-xl px-4 py-3 transition-all duration-200"
-          >
-            Siguiente
+          <button onClick={() => setWidgetState('CHAT')} className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-xl px-4 py-3 transition-all duration-200">
+            ​Vamos a ello   
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
-      </div>
-    );
+      </div>;
   }
-
-  return (
-    <div className="flex flex-col h-full min-h-[400px] bg-background">
+  return <div className="flex flex-col h-full min-h-[400px] bg-background">
       <header className="flex items-center justify-center py-4 border-b border-border/50">
         <div className="flex items-center gap-3">
           <img src={logo} alt="Logo" className="h-8 w-auto" />
@@ -488,29 +442,19 @@ const OnboardingWidget = () => {
       </header>
 
       {/* Progress bar - only show when chat has started */}
-      {messages.length > 0 && !isLoadingHistory && (
-        <OnboardingProgress userMessageCount={userMessageCount} />
-      )}
+      {messages.length > 0 && !isLoadingHistory && <OnboardingProgress userMessageCount={userMessageCount} />}
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
-        {isLoadingHistory ? (
-          <div className="flex items-center justify-center py-8">
+        {isLoadingHistory ? <div className="flex items-center justify-center py-8">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
             <span className="ml-2 text-muted-foreground">Cargando historial...</span>
-          </div>
-        ) : isReadyToStart ? (
-          <div className="flex-1 flex flex-col items-center justify-center py-6 px-2">
+          </div> : isReadyToStart ? <div className="flex-1 flex flex-col items-center justify-center py-6 px-2">
             <h3 className="text-lg font-medium text-foreground mb-1">¿Cuál es tu tipo de negocio?</h3>
             <p className="text-sm text-muted-foreground mb-5">Selecciona una opción para comenzar</p>
             <div className="w-full max-w-md space-y-2.5">
-              {businessTypes.map((type) => {
-                const Icon = type.icon;
-                return (
-                  <button
-                    key={type.id}
-                    onClick={() => handleSelectBusinessType(type)}
-                    className="w-full flex items-center gap-4 p-4 bg-secondary/60 hover:bg-secondary border border-border/50 hover:border-primary/40 rounded-xl transition-all duration-200 group text-left"
-                  >
+              {businessTypes.map(type => {
+            const Icon = type.icon;
+            return <button key={type.id} onClick={() => handleSelectBusinessType(type)} className="w-full flex items-center gap-4 p-4 bg-secondary/60 hover:bg-secondary border border-border/50 hover:border-primary/40 rounded-xl transition-all duration-200 group text-left">
                     <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center group-hover:bg-primary/20 group-hover:border-primary/40 transition-all duration-200">
                       <Icon className="w-5 h-5 text-primary" />
                     </div>
@@ -519,74 +463,49 @@ const OnboardingWidget = () => {
                       <p className="text-xs text-muted-foreground truncate">{type.description}</p>
                     </div>
                     <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all duration-200" />
-                  </button>
-                );
-              })}
+                  </button>;
+          })}
             </div>
-          </div>
-        ) : (
-          <>
-            {messages.map((message) => (
-              <div
-                key={message.id}
-                className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  className={`max-w-[85%] p-3 rounded-2xl transition-all ${
-                    message.role === 'user'
-                      ? 'bg-primary/15 border border-primary/30 text-foreground'
-                      : 'bg-secondary text-secondary-foreground'
-                  }`}
-                >
+          </div> : <>
+            {messages.map(message => <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[85%] p-3 rounded-2xl transition-all ${message.role === 'user' ? 'bg-primary/15 border border-primary/30 text-foreground' : 'bg-secondary text-secondary-foreground'}`}>
                   <p className="text-sm leading-relaxed">{message.content}</p>
                   <span className="text-xs text-muted-foreground mt-1 block opacity-70">
                     {message.timestamp.toLocaleTimeString('es-ES', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                hour: '2-digit',
+                minute: '2-digit'
+              })}
                   </span>
                 </div>
-              </div>
-            ))}
+              </div>)}
 
-            {isWaitingForAI && (
-              <div className="flex justify-start">
+            {isWaitingForAI && <div className="flex justify-start">
                 <div className="bg-secondary p-3 rounded-2xl">
                   <div className="flex space-x-1.5">
-                    <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                    <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{
+                animationDelay: '0ms'
+              }} />
+                    <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{
+                animationDelay: '150ms'
+              }} />
+                    <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{
+                animationDelay: '300ms'
+              }} />
                   </div>
                 </div>
-              </div>
-            )}
-          </>
-        )}
+              </div>}
+          </>}
         <div ref={messagesEndRef} />
       </div>
 
       <div className="p-3 border-t border-border/50">
         <div className="flex items-center gap-2">
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyPress}
-            disabled={isInputDisabled}
-            placeholder={isInputDisabled ? 'Esperando respuesta...' : 'Escribe tu mensaje...'}
-            className="flex-1 bg-secondary/80 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-secondary transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
-          />
-          <button
-            onClick={handleSend}
-            disabled={!input.trim() || isInputDisabled}
-            className="p-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed rounded-xl transition-all duration-200"
-          >
+          <input type="text" value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyPress} disabled={isInputDisabled} placeholder={isInputDisabled ? 'Esperando respuesta...' : 'Escribe tu mensaje...'} className="flex-1 bg-secondary/80 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-secondary transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm" />
+          <button onClick={handleSend} disabled={!input.trim() || isInputDisabled} className="p-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed rounded-xl transition-all duration-200">
             <Send className="w-4 h-4 text-primary-foreground" />
           </button>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default OnboardingWidget;
