@@ -94,10 +94,16 @@ const OnboardingWidget = () => {
     }
   };
 
-  const sendToWebhook = async (message: string): Promise<string> => {
+  const sendToWebhook = async (message: string, categoria?: string): Promise<string> => {
     try {
       const { data, error } = await supabase.functions.invoke('onboarding-webhook', {
-        body: { message, role: 'user', email: email.trim().toLowerCase(), conversationId },
+        body: { 
+          message, 
+          role: 'user', 
+          email: email.trim().toLowerCase(), 
+          conversationId,
+          ...(categoria && { categoria })
+        },
       });
 
       if (error) {
@@ -204,7 +210,8 @@ const OnboardingWidget = () => {
   const handleSelectBusinessType = async (businessType: typeof businessTypes[0]) => {
     if (!conversationId) return;
 
-    const initialContent = `${businessType.letter}) ${businessType.label}`;
+    const categoria = `${businessType.letter}) ${businessType.label}`;
+    const initialContent = `Seleccioné: ${businessType.label}`;
     const userMessage: Message = {
       id: Date.now().toString(),
       content: initialContent,
@@ -217,7 +224,7 @@ const OnboardingWidget = () => {
     await saveMessage(conversationId, initialContent, 'user');
 
     try {
-      const responseText = await sendToWebhook(initialContent);
+      const responseText = await sendToWebhook(initialContent, categoria);
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         content: responseText,
