@@ -14,7 +14,7 @@ const BLOCKS = [
 
 const OnboardingProgress = ({ 
   userMessageCount, 
-  estimatedTotal = 50 
+  estimatedTotal = 100 
 }: OnboardingProgressProps) => {
   // Calculate progress percentage (cap at 100)
   const progress = Math.min(Math.round((userMessageCount / estimatedTotal) * 100), 100);
