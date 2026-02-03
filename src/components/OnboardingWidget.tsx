@@ -93,9 +93,9 @@ const OnboardingWidget = () => {
     return categoria.startsWith('A)') || categoria.toLowerCase().includes('marca personal');
   };
 
-  const isEcommerce2 = (categoria: string | null): boolean => {
+  const isEcommerce = (categoria: string | null): boolean => {
     if (!categoria) return false;
-    return categoria.startsWith('F)') || categoria.toLowerCase().includes('ecommerce 2');
+    return categoria.startsWith('E)') && categoria.toLowerCase().includes('ecommerce');
   };
 
   const sendToRamaA = async (allMessages: Message[]): Promise<string> => {
@@ -118,7 +118,7 @@ const OnboardingWidget = () => {
     }
   };
 
-  const sendToEcommerce2 = async (allMessages: Message[]): Promise<string> => {
+  const sendToEcommerce = async (allMessages: Message[]): Promise<string> => {
     try {
       const { data, error } = await supabase.functions.invoke('ecommerce-chat', {
         body: {
@@ -128,12 +128,12 @@ const OnboardingWidget = () => {
         }
       });
       if (error) {
-        console.error('Ecommerce 2 edge function error:', error);
+        console.error('Ecommerce edge function error:', error);
         throw error;
       }
       return data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.';
     } catch (error) {
-      console.error('Error sending to Ecommerce 2:', error);
+      console.error('Error sending to Ecommerce:', error);
       throw error;
     }
   };
@@ -269,12 +269,6 @@ const OnboardingWidget = () => {
     label: 'Ecommerce',
     description: 'Productos físicos online',
     icon: ShoppingBag
-  }, {
-    id: 'ecommerce-2',
-    letter: 'F',
-    label: 'Ecommerce 2',
-    description: 'Productos físicos online (IA)',
-    icon: ShoppingBag
   }];
   const handleSelectBusinessType = async (businessType: typeof businessTypes[0]) => {
     if (!conversationId) return;
@@ -296,9 +290,9 @@ const OnboardingWidget = () => {
       if (isRamaA(categoria)) {
         // For Rama A, use OpenAI directly
         responseText = await sendToRamaA([userMessage]);
-      } else if (isEcommerce2(categoria)) {
-        // For Ecommerce 2, use the ecommerce-chat edge function
-        responseText = await sendToEcommerce2([userMessage]);
+      } else if (isEcommerce(categoria)) {
+        // For Ecommerce, use the ecommerce-chat edge function
+        responseText = await sendToEcommerce([userMessage]);
       } else {
         // For other categories, use the webhook
         responseText = await sendToWebhook(initialContent, categoria);
@@ -334,10 +328,10 @@ const OnboardingWidget = () => {
         // For Rama A, send all messages to OpenAI for context
         const allMessages = [...messages, userMessage];
         responseText = await sendToRamaA(allMessages);
-      } else if (isEcommerce2(selectedCategoria)) {
-        // For Ecommerce 2, send all messages to ecommerce-chat edge function
+      } else if (isEcommerce(selectedCategoria)) {
+        // For Ecommerce, send all messages to ecommerce-chat edge function
         const allMessages = [...messages, userMessage];
-        responseText = await sendToEcommerce2(allMessages);
+        responseText = await sendToEcommerce(allMessages);
       } else {
         // For other categories, use the webhook
         responseText = await sendToWebhook(userMessage.content, selectedCategoria);
