@@ -159,6 +159,12 @@ const OnboardingWidget = () => {
             setChatState('USER_CAN_TYPE');
             return;
           }
+          
+          // If conversation exists but has no messages, show business type selector
+          if (!existingConv.categoria) {
+            setChatState('READY_TO_START');
+            return;
+          }
         } else {
           // Create new conversation
           const {
