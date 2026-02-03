@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.rama-a-chat]
 verify_jwt = false
+
+[functions.ecommerce-chat]
+verify_jwt = false
