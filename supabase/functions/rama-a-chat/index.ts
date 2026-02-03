@@ -537,6 +537,74 @@ SECUENCIA CORRECTA EJEMPLO (Bloque 2):
 ... y así sucesivamente
 </recordatorio_critico>`;
 
+// Helper function to wait
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Retry logic with exponential backoff
+async function callOpenAIWithRetry(
+  openaiMessages: Array<{ role: string; content: string }>,
+  apiKey: string,
+  maxRetries = 3
+): Promise<{ success: boolean; data?: any; error?: string; isRateLimit?: boolean }> {
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini', // Using gpt-4o-mini for higher rate limits (200k TPM vs 30k TPM)
+        messages: openaiMessages,
+        temperature: 0.7,
+        max_tokens: 1000,
+      }),
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      return { success: true, data };
+    }
+
+    if (response.status === 429) {
+      const errorText = await response.text();
+      console.warn(`Rate limit hit (attempt ${attempt + 1}/${maxRetries}):`, errorText);
+      
+      // Try to extract retry time from response
+      let retryAfter = 5 * (attempt + 1); // Default exponential backoff: 5s, 10s, 15s
+      try {
+        const errorJson = JSON.parse(errorText);
+        const message = errorJson.error?.message || '';
+        const match = message.match(/try again in ([\d.]+)s/i);
+        if (match) {
+          retryAfter = Math.ceil(parseFloat(match[1])) + 1;
+        }
+      } catch {
+        // Use default
+      }
+
+      if (attempt < maxRetries - 1) {
+        console.log(`Waiting ${retryAfter}s before retry...`);
+        await sleep(retryAfter * 1000);
+        continue;
+      }
+      
+      return { 
+        success: false, 
+        error: 'Se ha alcanzado el límite de solicitudes. Por favor, espera unos segundos e intenta de nuevo.', 
+        isRateLimit: true 
+      };
+    }
+
+    // Other error
+    const errorText = await response.text();
+    console.error('OpenAI API error:', response.status, errorText);
+    return { success: false, error: `OpenAI API error: ${response.status}` };
+  }
+
+  return { success: false, error: 'Max retries exceeded' };
+}
+
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -561,28 +629,23 @@ serve(async (req) => {
       })),
     ];
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${OPENAI_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o',
-        messages: openaiMessages,
-        temperature: 0.7,
-        max_tokens: 1000,
-      }),
-    });
+    const result = await callOpenAIWithRetry(openaiMessages, OPENAI_API_KEY);
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('OpenAI API error:', response.status, errorText);
-      throw new Error(`OpenAI API error: ${response.status}`);
+    if (!result.success) {
+      const statusCode = result.isRateLimit ? 429 : 500;
+      return new Response(
+        JSON.stringify({ error: result.error }),
+        {
+          status: statusCode,
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
     }
 
-    const data = await response.json();
-    const assistantMessage = data.choices[0]?.message?.content || 'Lo siento, hubo un error. Por favor, intenta de nuevo.';
+    const assistantMessage = result.data.choices[0]?.message?.content || 'Lo siento, hubo un error. Por favor, intenta de nuevo.';
     
     // Clean the response - remove the JSON metadata block if present
     let cleanedMessage = assistantMessage;
