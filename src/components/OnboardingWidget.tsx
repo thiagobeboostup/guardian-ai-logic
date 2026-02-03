@@ -88,12 +88,34 @@ const OnboardingWidget = () => {
       console.error('Error saving categoria:', error);
     }
   };
+  const isRamaA = (categoria: string | null): boolean => {
+    if (!categoria) return false;
+    return categoria.startsWith('A)') || categoria.toLowerCase().includes('marca personal');
+  };
+
+  const sendToRamaA = async (allMessages: Message[]): Promise<string> => {
+    try {
+      const { data, error } = await supabase.functions.invoke('rama-a-chat', {
+        body: {
+          messages: allMessages.map(m => ({ role: m.role, content: m.content })),
+          conversationId,
+          email: email.trim().toLowerCase()
+        }
+      });
+      if (error) {
+        console.error('Rama A edge function error:', error);
+        throw error;
+      }
+      return data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.';
+    } catch (error) {
+      console.error('Error sending to Rama A:', error);
+      throw error;
+    }
+  };
+
   const sendToWebhook = async (message: string, categoria: string | null): Promise<string> => {
     try {
-      const {
-        data,
-        error
-      } = await supabase.functions.invoke('onboarding-webhook', {
+      const { data, error } = await supabase.functions.invoke('onboarding-webhook', {
         body: {
           message,
           role: 'user',
@@ -239,7 +261,14 @@ const OnboardingWidget = () => {
     setChatState('SENDING_INITIAL');
     await saveMessage(conversationId, initialContent, 'user');
     try {
-      const responseText = await sendToWebhook(initialContent, categoria);
+      let responseText: string;
+      if (isRamaA(categoria)) {
+        // For Rama A, use OpenAI directly
+        responseText = await sendToRamaA([userMessage]);
+      } else {
+        // For other categories, use the webhook
+        responseText = await sendToWebhook(initialContent, categoria);
+      }
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         content: responseText,
@@ -266,7 +295,15 @@ const OnboardingWidget = () => {
     setChatState('WAITING_FOR_AI');
     await saveMessage(conversationId, userMessage.content, 'user');
     try {
-      const responseText = await sendToWebhook(userMessage.content, selectedCategoria);
+      let responseText: string;
+      if (isRamaA(selectedCategoria)) {
+        // For Rama A, send all messages to OpenAI for context
+        const allMessages = [...messages, userMessage];
+        responseText = await sendToRamaA(allMessages);
+      } else {
+        // For other categories, use the webhook
+        responseText = await sendToWebhook(userMessage.content, selectedCategoria);
+      }
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         content: responseText,

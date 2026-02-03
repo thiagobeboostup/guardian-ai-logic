@@ -1,1 +1,7 @@
 project_id = "ehpmuywvzqemabuqyzpd"
+
+[functions.onboarding-webhook]
+verify_jwt = false
+
+[functions.rama-a-chat]
+verify_jwt = false
