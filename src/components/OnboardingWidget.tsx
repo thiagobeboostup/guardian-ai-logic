@@ -10,7 +10,7 @@ interface Message {
   timestamp: Date;
 }
 type WidgetState = 'LOGIN' | 'INTRO' | 'CHAT';
-type ChatState = 'LOADING_HISTORY' | 'READY_TO_START' | 'SENDING_INITIAL' | 'WAITING_FOR_AI' | 'USER_CAN_TYPE';
+type ChatState = 'LOADING_HISTORY' | 'READY_TO_START' | 'CONFIRMING_SELECTION' | 'SENDING_INITIAL' | 'WAITING_FOR_AI' | 'USER_CAN_TYPE';
 const OnboardingWidget = () => {
   const [widgetState, setWidgetState] = useState<WidgetState>('LOGIN');
   const [email, setEmail] = useState('');
@@ -21,6 +21,7 @@ const OnboardingWidget = () => {
   const [chatState, setChatState] = useState<ChatState>('LOADING_HISTORY');
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [selectedCategoria, setSelectedCategoria] = useState<string | null>(null);
+  const [pendingBusinessType, setPendingBusinessType] = useState<typeof businessTypes[0] | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({
@@ -270,11 +271,25 @@ const OnboardingWidget = () => {
     description: 'Productos físicos online',
     icon: ShoppingBag
   }];
-  const handleSelectBusinessType = async (businessType: typeof businessTypes[0]) => {
+  const handleSelectBusinessType = (businessType: typeof businessTypes[0]) => {
     if (!conversationId) return;
+    setPendingBusinessType(businessType);
+    setChatState('CONFIRMING_SELECTION');
+  };
+
+  const handleConfirmSelection = async (confirmed: boolean) => {
+    if (!confirmed || !pendingBusinessType) {
+      setPendingBusinessType(null);
+      setChatState('READY_TO_START');
+      return;
+    }
+
+    const businessType = pendingBusinessType;
+    setPendingBusinessType(null);
+    
     const categoria = `${businessType.letter}) ${businessType.label}`;
     setSelectedCategoria(categoria);
-    await saveCategoria(conversationId, categoria);
+    await saveCategoria(conversationId!, categoria);
     const initialContent = `Seleccioné: ${businessType.label}`;
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -284,17 +299,14 @@ const OnboardingWidget = () => {
     };
     setMessages([userMessage]);
     setChatState('SENDING_INITIAL');
-    await saveMessage(conversationId, initialContent, 'user');
+    await saveMessage(conversationId!, initialContent, 'user');
     try {
       let responseText: string;
       if (isRamaA(categoria)) {
-        // For Rama A, use OpenAI directly
         responseText = await sendToRamaA([userMessage]);
       } else if (isEcommerce(categoria)) {
-        // For Ecommerce, use the ecommerce-chat edge function
         responseText = await sendToEcommerce([userMessage]);
       } else {
-        // For other categories, use the webhook
         responseText = await sendToWebhook(initialContent, categoria);
       }
       const assistantMessage: Message = {
@@ -304,7 +316,7 @@ const OnboardingWidget = () => {
         timestamp: new Date()
       };
       setMessages(prev => [...prev, assistantMessage]);
-      await saveMessage(conversationId, responseText, 'assistant');
+      await saveMessage(conversationId!, responseText, 'assistant');
     } catch (error) {
       console.error('Error starting onboarding:', error);
     }
@@ -366,6 +378,7 @@ const OnboardingWidget = () => {
   const isWaitingForAI = chatState === 'SENDING_INITIAL' || chatState === 'WAITING_FOR_AI';
   const isLoadingHistory = chatState === 'LOADING_HISTORY';
   const isReadyToStart = chatState === 'READY_TO_START';
+  const isConfirmingSelection = chatState === 'CONFIRMING_SELECTION';
 
   // Count user messages for progress calculation
   const userMessageCount = useMemo(() => messages.filter(m => m.role === 'user').length, [messages]);
@@ -523,6 +536,29 @@ const OnboardingWidget = () => {
         {isLoadingHistory ? <div className="flex items-center justify-center py-8">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
             <span className="ml-2 text-muted-foreground">Cargando historial...</span>
+          </div> : isConfirmingSelection && pendingBusinessType ? <div className="flex-1 flex flex-col items-center justify-center py-6 px-4">
+            <div className="text-center max-w-md">
+              <h3 className="text-lg font-medium text-foreground mb-3">
+                ¿Estás seguro que tu negocio es un <span className="text-primary">{pendingBusinessType.label}</span>?
+              </h3>
+              <p className="text-sm text-muted-foreground mb-6 italic">
+                (No serías el primero que ha fallado en la primera pregunta)
+              </p>
+              <div className="flex gap-3 justify-center">
+                <button
+                  onClick={() => handleConfirmSelection(false)}
+                  className="px-6 py-3 bg-secondary hover:bg-secondary/80 border border-border rounded-xl text-foreground font-medium transition-all duration-200"
+                >
+                  No, cambiar
+                </button>
+                <button
+                  onClick={() => handleConfirmSelection(true)}
+                  className="px-6 py-3 bg-primary hover:bg-primary/90 rounded-xl text-primary-foreground font-medium transition-all duration-200"
+                >
+                  Sí, continuar
+                </button>
+              </div>
+            </div>
           </div> : isReadyToStart ? <div className="flex-1 flex flex-col items-center justify-center py-6 px-2">
             <h3 className="text-lg font-medium text-foreground mb-1">¿Cuál es tu tipo de negocio?</h3>
             <p className="text-sm text-muted-foreground mb-5">Selecciona una opción para comenzar</p>
