@@ -99,6 +99,11 @@ const OnboardingWidget = () => {
     return categoria.startsWith('E)') && categoria.toLowerCase().includes('ecommerce');
   };
 
+  const isB2C = (categoria: string | null): boolean => {
+    if (!categoria) return false;
+    return categoria.startsWith('B)') || categoria.toLowerCase().includes('servicios b2c');
+  };
+
   const sendToRamaA = async (allMessages: Message[]): Promise<string> => {
     try {
       const { data, error } = await supabase.functions.invoke('rama-a-chat', {
@@ -135,6 +140,25 @@ const OnboardingWidget = () => {
       return data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.';
     } catch (error) {
       console.error('Error sending to Ecommerce:', error);
+      throw error;
+    }
+  };
+  const sendToB2C = async (allMessages: Message[]): Promise<string> => {
+    try {
+      const { data, error } = await supabase.functions.invoke('b2c-chat', {
+        body: {
+          messages: allMessages.map(m => ({ role: m.role, content: m.content })),
+          conversationId,
+          email: email.trim().toLowerCase()
+        }
+      });
+      if (error) {
+        console.error('B2C edge function error:', error);
+        throw error;
+      }
+      return data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.';
+    } catch (error) {
+      console.error('Error sending to B2C:', error);
       throw error;
     }
   };
@@ -304,6 +328,8 @@ const OnboardingWidget = () => {
       let responseText: string;
       if (isRamaA(categoria)) {
         responseText = await sendToRamaA([userMessage]);
+      } else if (isB2C(categoria)) {
+        responseText = await sendToB2C([userMessage]);
       } else if (isEcommerce(categoria)) {
         responseText = await sendToEcommerce([userMessage]);
       } else {
@@ -337,15 +363,15 @@ const OnboardingWidget = () => {
     try {
       let responseText: string;
       if (isRamaA(selectedCategoria)) {
-        // For Rama A, send all messages to OpenAI for context
         const allMessages = [...messages, userMessage];
         responseText = await sendToRamaA(allMessages);
+      } else if (isB2C(selectedCategoria)) {
+        const allMessages = [...messages, userMessage];
+        responseText = await sendToB2C(allMessages);
       } else if (isEcommerce(selectedCategoria)) {
-        // For Ecommerce, send all messages to ecommerce-chat edge function
         const allMessages = [...messages, userMessage];
         responseText = await sendToEcommerce(allMessages);
       } else {
-        // For other categories, use the webhook
         responseText = await sendToWebhook(userMessage.content, selectedCategoria);
       }
       const assistantMessage: Message = {
