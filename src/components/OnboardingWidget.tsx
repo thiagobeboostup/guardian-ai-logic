@@ -163,6 +163,39 @@ const OnboardingWidget = () => {
     }
   };
 
+  const checkAndSendBriefWebhook = async (allMessages: Message[], responseText: string) => {
+    try {
+      if (responseText.includes('"onboarding_completado": true') || responseText.includes('"onboarding_completado":true')) {
+        console.log('Onboarding completado detectado, enviando brief al webhook...');
+        const conversationData = allMessages.map(m => ({
+          role: m.role,
+          content: m.content,
+          timestamp: m.timestamp
+        }));
+        // Add the final assistant response
+        conversationData.push({
+          role: 'assistant' as const,
+          content: responseText,
+          timestamp: new Date()
+        });
+        await fetch('https://n8n-cloud-n8n.qfos9e.easypanel.host/webhook/briefonboarding', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: email.trim().toLowerCase(),
+            conversationId,
+            categoria: selectedCategoria,
+            messages: conversationData,
+            completedAt: new Date().toISOString()
+          })
+        });
+        console.log('Brief enviado exitosamente');
+      }
+    } catch (error) {
+      console.error('Error enviando brief al webhook:', error);
+    }
+  };
+
   const sendToWebhook = async (message: string, categoria: string | null): Promise<string> => {
     try {
       const { data, error } = await supabase.functions.invoke('onboarding-webhook', {
@@ -343,6 +376,7 @@ const OnboardingWidget = () => {
       };
       setMessages(prev => [...prev, assistantMessage]);
       await saveMessage(conversationId!, responseText, 'assistant');
+      await checkAndSendBriefWebhook([userMessage], responseText);
     } catch (error) {
       console.error('Error starting onboarding:', error);
     }
@@ -382,6 +416,7 @@ const OnboardingWidget = () => {
       };
       setMessages(prev => [...prev, assistantMessage]);
       await saveMessage(conversationId, responseText, 'assistant');
+      await checkAndSendBriefWebhook([...messages, userMessage], responseText);
     } catch (error) {
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
