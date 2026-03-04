@@ -9,5 +9,8 @@ verify_jwt = false
 [functions.ecommerce-chat]
 verify_jwt = false
 
+[functions.negocio-local-chat]
+verify_jwt = false
+
 [functions.add-allowed-email]
 verify_jwt = false
