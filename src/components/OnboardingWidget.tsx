@@ -104,6 +104,11 @@ const OnboardingWidget = () => {
     return categoria.startsWith('B)') || categoria.toLowerCase().includes('servicios b2c');
   };
 
+  const isNegocioLocal = (categoria: string | null): boolean => {
+    if (!categoria) return false;
+    return categoria.startsWith('D)') || categoria.toLowerCase().includes('negocio local');
+  };
+
   const sendToRamaA = async (allMessages: Message[]): Promise<string> => {
     try {
       const { data, error } = await supabase.functions.invoke('rama-a-chat', {
@@ -159,6 +164,26 @@ const OnboardingWidget = () => {
       return data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.';
     } catch (error) {
       console.error('Error sending to B2C:', error);
+      throw error;
+    }
+  };
+
+  const sendToNegocioLocal = async (allMessages: Message[]): Promise<string> => {
+    try {
+      const { data, error } = await supabase.functions.invoke('negocio-local-chat', {
+        body: {
+          messages: allMessages.map(m => ({ role: m.role, content: m.content })),
+          conversationId,
+          email: email.trim().toLowerCase()
+        }
+      });
+      if (error) {
+        console.error('Negocio Local edge function error:', error);
+        throw error;
+      }
+      return data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.';
+    } catch (error) {
+      console.error('Error sending to Negocio Local:', error);
       throw error;
     }
   };
@@ -363,6 +388,8 @@ const OnboardingWidget = () => {
         responseText = await sendToRamaA([userMessage]);
       } else if (isB2C(categoria)) {
         responseText = await sendToB2C([userMessage]);
+      } else if (isNegocioLocal(categoria)) {
+        responseText = await sendToNegocioLocal([userMessage]);
       } else if (isEcommerce(categoria)) {
         responseText = await sendToEcommerce([userMessage]);
       } else {
@@ -402,6 +429,9 @@ const OnboardingWidget = () => {
       } else if (isB2C(selectedCategoria)) {
         const allMessages = [...messages, userMessage];
         responseText = await sendToB2C(allMessages);
+      } else if (isNegocioLocal(selectedCategoria)) {
+        const allMessages = [...messages, userMessage];
+        responseText = await sendToNegocioLocal(allMessages);
       } else if (isEcommerce(selectedCategoria)) {
         const allMessages = [...messages, userMessage];
         responseText = await sendToEcommerce(allMessages);
