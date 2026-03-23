@@ -109,6 +109,11 @@ const OnboardingWidget = () => {
     return categoria.startsWith('D)') || categoria.toLowerCase().includes('negocio local');
   };
 
+  const isB2B = (categoria: string | null): boolean => {
+    if (!categoria) return false;
+    return categoria.startsWith('C)') || categoria.toLowerCase().includes('b2b');
+  };
+
   const sendToRamaA = async (allMessages: Message[]): Promise<string> => {
     try {
       const { data, error } = await supabase.functions.invoke('rama-a-chat', {
@@ -184,6 +189,26 @@ const OnboardingWidget = () => {
       return data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.';
     } catch (error) {
       console.error('Error sending to Negocio Local:', error);
+      throw error;
+    }
+  };
+
+  const sendToB2B = async (allMessages: Message[]): Promise<string> => {
+    try {
+      const { data, error } = await supabase.functions.invoke('b2b-chat', {
+        body: {
+          messages: allMessages.map(m => ({ role: m.role, content: m.content })),
+          conversationId,
+          email: email.trim().toLowerCase()
+        }
+      });
+      if (error) {
+        console.error('B2B edge function error:', error);
+        throw error;
+      }
+      return data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.';
+    } catch (error) {
+      console.error('Error sending to B2B:', error);
       throw error;
     }
   };
@@ -392,6 +417,8 @@ const OnboardingWidget = () => {
         responseText = await sendToNegocioLocal([userMessage]);
       } else if (isEcommerce(categoria)) {
         responseText = await sendToEcommerce([userMessage]);
+      } else if (isB2B(categoria)) {
+        responseText = await sendToB2B([userMessage]);
       } else {
         responseText = await sendToWebhook(initialContent, categoria);
       }
@@ -435,6 +462,9 @@ const OnboardingWidget = () => {
       } else if (isEcommerce(selectedCategoria)) {
         const allMessages = [...messages, userMessage];
         responseText = await sendToEcommerce(allMessages);
+      } else if (isB2B(selectedCategoria)) {
+        const allMessages = [...messages, userMessage];
+        responseText = await sendToB2B(allMessages);
       } else {
         responseText = await sendToWebhook(userMessage.content, selectedCategoria);
       }
