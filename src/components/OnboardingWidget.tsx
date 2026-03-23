@@ -109,6 +109,11 @@ const OnboardingWidget = () => {
     return categoria.startsWith('D)') || categoria.toLowerCase().includes('negocio local');
   };
 
+  const isB2B = (categoria: string | null): boolean => {
+    if (!categoria) return false;
+    return categoria.startsWith('C)') || categoria.toLowerCase().includes('b2b');
+  };
+
   const sendToRamaA = async (allMessages: Message[]): Promise<string> => {
     try {
       const { data, error } = await supabase.functions.invoke('rama-a-chat', {
