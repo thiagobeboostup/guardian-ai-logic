@@ -457,6 +457,9 @@ const OnboardingWidget = () => {
       } else if (isEcommerce(selectedCategoria)) {
         const allMessages = [...messages, userMessage];
         responseText = await sendToEcommerce(allMessages);
+      } else if (isB2B(selectedCategoria)) {
+        const allMessages = [...messages, userMessage];
+        responseText = await sendToB2B(allMessages);
       } else {
         responseText = await sendToWebhook(userMessage.content, selectedCategoria);
       }
