@@ -188,6 +188,26 @@ const OnboardingWidget = () => {
     }
   };
 
+  const sendToB2B = async (allMessages: Message[]): Promise<string> => {
+    try {
+      const { data, error } = await supabase.functions.invoke('b2b-chat', {
+        body: {
+          messages: allMessages.map(m => ({ role: m.role, content: m.content })),
+          conversationId,
+          email: email.trim().toLowerCase()
+        }
+      });
+      if (error) {
+        console.error('B2B edge function error:', error);
+        throw error;
+      }
+      return data || '¡Bienvenido! Estoy aquí para ayudarte con tu proceso de onboarding.';
+    } catch (error) {
+      console.error('Error sending to B2B:', error);
+      throw error;
+    }
+  };
+
   const checkAndSendBriefWebhook = async (allMessages: Message[], responseText: string) => {
     try {
       if (responseText.includes('"onboarding_completado": true') || responseText.includes('"onboarding_completado":true')) {
