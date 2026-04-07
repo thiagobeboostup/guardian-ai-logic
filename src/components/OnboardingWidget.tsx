@@ -213,36 +213,61 @@ const OnboardingWidget = () => {
     }
   };
 
-  const checkAndSendBriefWebhook = async (allMessages: Message[], responseText: string) => {
+  const isOnboardingCompleted = (responseText: string): boolean => {
+    // Multiple detection patterns for maximum reliability
+    const patterns = [
+      /["']?onboarding_completado["']?\s*:\s*true/i,
+      /onboarding.completado/i,
+      /\bonboarding completado\b/i,
+      /hemos terminado.*onboarding/i,
+      /onboarding.*finalizado/i,
+      /todas las preguntas.*completadas/i,
+    ];
+    return patterns.some(p => p.test(responseText));
+  };
+
+  const sendBriefToWebhook = async () => {
+    if (!conversationId) return;
     try {
-      if (responseText.includes('"onboarding_completado": true') || responseText.includes('"onboarding_completado":true')) {
-        console.log('Onboarding completado detectado, enviando brief al webhook...');
-        const conversationData = allMessages.map(m => ({
-          role: m.role,
-          content: m.content,
-          timestamp: m.timestamp
-        }));
-        // Add the final assistant response
-        conversationData.push({
-          role: 'assistant' as const,
-          content: responseText,
-          timestamp: new Date()
-        });
-        await fetch('https://n8n-cloud-n8n.qfos9e.easypanel.host/webhook/briefonboarding', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: email.trim().toLowerCase(),
-            conversationId,
-            categoria: selectedCategoria,
-            messages: conversationData,
-            completedAt: new Date().toISOString()
-          })
-        });
-        console.log('Brief enviado exitosamente');
+      console.log('Enviando brief via Edge Function send-brief...');
+      const { data, error } = await supabase.functions.invoke('send-brief', {
+        body: {
+          email: email.trim().toLowerCase(),
+          conversationId,
+          categoria: selectedCategoria,
+        }
+      });
+      if (error) {
+        console.error('Error en send-brief:', error);
+        // Fallback: retry once more after 5s
+        setTimeout(async () => {
+          try {
+            console.log('Reintentando send-brief (fallback)...');
+            await supabase.functions.invoke('send-brief', {
+              body: {
+                email: email.trim().toLowerCase(),
+                conversationId,
+                categoria: selectedCategoria,
+              }
+            });
+            console.log('Brief enviado en reintento fallback');
+          } catch (retryErr) {
+            console.error('Fallo definitivo enviando brief:', retryErr);
+          }
+        }, 5000);
+        return;
       }
+      console.log('Brief enviado exitosamente:', data);
     } catch (error) {
       console.error('Error enviando brief al webhook:', error);
+    }
+  };
+
+  const checkAndSendBriefWebhook = async (_allMessages: Message[], responseText: string) => {
+    if (isOnboardingCompleted(responseText)) {
+      console.log('Onboarding completado detectado!');
+      // Small delay to ensure the last message is saved in DB first
+      setTimeout(() => sendBriefToWebhook(), 2000);
     }
   };
 
