@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.add-allowed-email]
 verify_jwt = false
+
+[functions.send-brief]
+verify_jwt = false
