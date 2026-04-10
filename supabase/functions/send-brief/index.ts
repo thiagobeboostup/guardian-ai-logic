@@ -6,18 +6,19 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const WEBHOOK_URL = 'https://n8n-cloud-n8n.qfos9e.easypanel.host/webhook/briefonboarding';
+const BRIEF_WEBHOOK_URL = 'https://n8n-cloud-n8n.qfos9e.easypanel.host/webhook/briefonboarding';
+const COMPLETO_WEBHOOK_URL = 'https://n8n-cloud-n8n.qfos9e.easypanel.host/webhook/completoonboarding';
 const MAX_RETRIES = 5;
 const INITIAL_DELAY_MS = 2000;
 
-async function sendWithRetry(payload: Record<string, unknown>): Promise<{ success: boolean; status?: number; error?: string; attempts: number }> {
+async function sendWithRetry(url: string, payload: Record<string, unknown>): Promise<{ success: boolean; status?: number; error?: string; attempts: number }> {
   let lastError = '';
   
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     try {
-      console.log(`Intento ${attempt}/${MAX_RETRIES} enviando brief al webhook...`);
+      console.log(`Intento ${attempt}/${MAX_RETRIES} enviando a ${url}...`);
       
-      const response = await fetch(WEBHOOK_URL, {
+      const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -62,11 +63,11 @@ serve(async (req) => {
       });
     }
 
-    // Fetch ALL messages from the database to ensure completeness
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Fetch messages
     const { data: messages, error: msgError } = await supabase
       .from('messages')
       .select('role, content, created_at')
@@ -81,9 +82,16 @@ serve(async (req) => {
       });
     }
 
-    console.log(`Enviando brief: email=${email}, categoria=${categoria}, messages=${messages?.length || 0}`);
+    // Fetch opportunity data from allowed_emails
+    const { data: emailData } = await supabase
+      .from('allowed_emails')
+      .select('opportunity_id, opportunity_data')
+      .eq('email', email.toLowerCase())
+      .maybeSingle();
 
-    const payload = {
+    console.log(`Enviando brief: email=${email}, categoria=${categoria}, messages=${messages?.length || 0}, opportunity_id=${emailData?.opportunity_id || 'none'}`);
+
+    const briefPayload = {
       email,
       conversationId,
       categoria,
@@ -95,21 +103,32 @@ serve(async (req) => {
       completedAt: new Date().toISOString(),
     };
 
-    const result = await sendWithRetry(payload);
+    // 1. Send brief to briefonboarding webhook
+    const briefResult = await sendWithRetry(BRIEF_WEBHOOK_URL, briefPayload);
 
-    if (result.success) {
-      console.log(`Brief enviado exitosamente en ${result.attempts} intento(s)`);
-      return new Response(JSON.stringify({ success: true, attempts: result.attempts }), {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    } else {
-      console.error(`Fallo tras ${result.attempts} intentos: ${result.error}`);
-      return new Response(JSON.stringify({ success: false, error: result.error, attempts: result.attempts }), {
-        status: 502,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    // 2. Send completion to completoonboarding webhook with opportunity data
+    const completoPayload = {
+      email,
+      conversationId,
+      categoria,
+      opportunity_id: emailData?.opportunity_id || null,
+      opportunity_data: emailData?.opportunity_data || null,
+      completedAt: new Date().toISOString(),
+    };
+
+    const completoResult = await sendWithRetry(COMPLETO_WEBHOOK_URL, completoPayload);
+
+    console.log(`Brief: ${briefResult.success ? 'OK' : 'FAIL'} (${briefResult.attempts} intentos)`);
+    console.log(`Completo: ${completoResult.success ? 'OK' : 'FAIL'} (${completoResult.attempts} intentos)`);
+
+    return new Response(JSON.stringify({
+      brief: { success: briefResult.success, attempts: briefResult.attempts, error: briefResult.error },
+      completo: { success: completoResult.success, attempts: completoResult.attempts, error: completoResult.error },
+    }), {
+      status: briefResult.success && completoResult.success ? 200 : 502,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+
   } catch (error) {
     console.error('Error in send-brief:', error);
     return new Response(JSON.stringify({ error: 'Internal error' }), {

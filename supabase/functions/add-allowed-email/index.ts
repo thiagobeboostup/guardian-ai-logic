@@ -6,13 +6,13 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
 
   try {
-    const { email } = await req.json();
+    const body = await req.json();
+    const { email, opportunity_id, opportunity_data } = body;
 
     if (!email) {
       return new Response(
@@ -21,7 +21,6 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return new Response(
@@ -32,7 +31,6 @@ Deno.serve(async (req) => {
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Check if email already exists
@@ -43,16 +41,32 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (existing) {
+      // Update opportunity data if provided
+      if (opportunity_id || opportunity_data) {
+        const updateFields: Record<string, unknown> = {};
+        if (opportunity_id) updateFields.opportunity_id = opportunity_id;
+        if (opportunity_data) updateFields.opportunity_data = opportunity_data;
+
+        await supabase
+          .from('allowed_emails')
+          .update(updateFields)
+          .eq('id', existing.id);
+      }
+
       return new Response(
-        JSON.stringify({ message: 'Email already authorized', email: email.toLowerCase() }),
+        JSON.stringify({ message: 'Email already authorized (opportunity updated)', email: email.toLowerCase() }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Insert new email
+    // Insert new email with opportunity data
+    const insertData: Record<string, unknown> = { email: email.toLowerCase() };
+    if (opportunity_id) insertData.opportunity_id = opportunity_id;
+    if (opportunity_data) insertData.opportunity_data = opportunity_data;
+
     const { data, error } = await supabase
       .from('allowed_emails')
-      .insert({ email: email.toLowerCase() })
+      .insert(insertData)
       .select()
       .single();
 
@@ -64,7 +78,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    console.log('Email added successfully:', email.toLowerCase());
+    console.log('Email added successfully:', email.toLowerCase(), 'opportunity_id:', opportunity_id);
 
     return new Response(
       JSON.stringify({ success: true, message: 'Email added successfully', data }),
