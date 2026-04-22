@@ -222,6 +222,12 @@ const AdminPanel = ({ adminEmail, onLogout }: AdminPanelProps) => {
               </div>
             )}
           </div>
+            </TabsContent>
+
+            <TabsContent value="onboardings">
+              <OnboardingsManager />
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </div>
