@@ -34,7 +34,11 @@ const COMPLETION_PATTERNS = [
 
 const isCompleted = (text: string) => COMPLETION_PATTERNS.some((re) => re.test(text));
 
-const OnboardingsManager = () => {
+interface OnboardingsManagerProps {
+  filterEmail?: string | null;
+}
+
+const OnboardingsManager = ({ filterEmail = null }: OnboardingsManagerProps = {}) => {
   const [rows, setRows] = useState<ConversationWithMeta[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -108,13 +112,14 @@ const OnboardingsManager = () => {
 
   const filtered = useMemo(() => {
     return rows.filter((r) => {
+      if (filterEmail && r.email.toLowerCase() !== filterEmail.toLowerCase()) return false;
       if (search && !r.email.toLowerCase().includes(search.toLowerCase())) return false;
       if (filterCategoria !== 'all' && r.categoria !== filterCategoria) return false;
       if (filterEstado === 'completed' && !r.completed) return false;
       if (filterEstado === 'in_progress' && r.completed) return false;
       return true;
     });
-  }, [rows, search, filterCategoria, filterEstado]);
+  }, [rows, search, filterCategoria, filterEstado, filterEmail]);
 
   const stats = useMemo(() => {
     const total = rows.length;
