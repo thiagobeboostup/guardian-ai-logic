@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Plus, Trash2, Loader2, CheckCircle2, Clock, Users, MessageSquare } from 'lucide-react';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import AdminSidebar, { type AdminView, clientHue } from './AdminSidebar';
+import AdminSidebar, { type AdminView, clientHue, ClientAvatar } from './AdminSidebar';
 import OnboardingsManager from './OnboardingsManager';
 
 interface AllowedEmail {
@@ -46,17 +46,31 @@ const AdminPanel = ({ adminEmail, onLogout }: AdminPanelProps) => {
         onLogout={onLogout}
         refreshKey={sidebarRefreshKey}
       />
-      <SidebarInset>
-        <header className="flex items-center gap-3 h-14 border-b border-border/50 px-4 sticky top-0 bg-background z-10">
-          <SidebarTrigger />
-          <h1 className="font-display text-lg font-semibold">
-            {view === 'dashboard' && 'Dashboard'}
-            {view === 'emails' && 'Emails autorizados'}
-            {view === 'onboardings' && (selectedClient ? `Onboardings · ${selectedClient}` : 'Onboardings')}
-          </h1>
+      <SidebarInset className="surface-sheen">
+        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b border-border/40 bg-background/70 px-6 backdrop-blur-xl">
+          <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
+          <div className="h-5 w-px bg-border/60" />
+          <nav className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Admin</span>
+            <span className="text-muted-foreground/60">/</span>
+            <span className="font-display font-medium tracking-tight text-foreground">
+              {view === 'dashboard' && 'Dashboard'}
+              {view === 'emails' && 'Emails autorizados'}
+              {view === 'onboardings' && (selectedClient ? 'Cliente' : 'Onboardings')}
+            </span>
+            {view === 'onboardings' && selectedClient && (
+              <>
+                <span className="text-muted-foreground/60">/</span>
+                <span className="inline-flex items-center gap-2 rounded-md bg-secondary/60 px-2 py-0.5 text-xs font-medium">
+                  <ClientAvatar email={selectedClient} size={16} />
+                  {selectedClient}
+                </span>
+              </>
+            )}
+          </nav>
         </header>
-        <div className="flex-1 overflow-y-auto p-6">
-          <div className="max-w-6xl mx-auto">
+        <div className="flex-1 overflow-y-auto px-6 py-8">
+          <div className="mx-auto max-w-6xl">
             {view === 'dashboard' && <DashboardView onRefreshSidebar={() => setSidebarRefreshKey((k) => k + 1)} />}
             {view === 'emails' && <EmailsView adminEmail={adminEmail} />}
             {view === 'onboardings' && <OnboardingsManager filterEmail={selectedClient} />}
@@ -139,73 +153,184 @@ const DashboardView = ({ onRefreshSidebar }: { onRefreshSidebar: () => void }) =
 
   if (loading || !stats) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </div>
     );
   }
 
+  const completionRate = stats.totalConversations
+    ? Math.round((stats.completed / stats.totalConversations) * 100)
+    : 0;
+
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard icon={<Users className="w-4 h-4" />} label="Clientes" value={stats.totalClients} />
-        <StatCard icon={<MessageSquare className="w-4 h-4" />} label="Onboardings" value={stats.totalConversations} />
-        <StatCard icon={<CheckCircle2 className="w-4 h-4 text-primary" />} label="Completados" value={stats.completed} />
-        <StatCard icon={<Clock className="w-4 h-4 text-muted-foreground" />} label="En progreso" value={stats.inProgress} />
+    <div className="space-y-8">
+      {/* Hero */}
+      <section className="glass-card relative overflow-hidden rounded-2xl p-8">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary/80">
+              Panel general
+            </p>
+            <h1 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
+              {stats.totalClients} {stats.totalClients === 1 ? 'cliente activo' : 'clientes activos'}
+            </h1>
+            <p className="mt-2 max-w-lg text-sm text-muted-foreground">
+              {stats.totalConversations} onboarding{stats.totalConversations === 1 ? '' : 's'} registrados ·{' '}
+              {stats.completed} completado{stats.completed === 1 ? '' : 's'} ·{' '}
+              {stats.inProgress} en progreso.
+            </p>
+          </div>
+          <CompletionRing pct={completionRate} />
+        </div>
+      </section>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatCard
+          tone="violet"
+          icon={<Users className="h-4 w-4" />}
+          label="Clientes"
+          value={stats.totalClients}
+        />
+        <StatCard
+          tone="blue"
+          icon={<MessageSquare className="h-4 w-4" />}
+          label="Onboardings"
+          value={stats.totalConversations}
+        />
+        <StatCard
+          tone="emerald"
+          icon={<CheckCircle2 className="h-4 w-4" />}
+          label="Completados"
+          value={stats.completed}
+        />
+        <StatCard
+          tone="amber"
+          icon={<Clock className="h-4 w-4" />}
+          label="En progreso"
+          value={stats.inProgress}
+        />
       </div>
 
-      {Object.keys(stats.byCategoria).length > 0 && (
-        <div className="bg-secondary/40 rounded-xl p-4 border border-border/50">
-          <h2 className="text-sm font-medium text-muted-foreground mb-3">Distribución por rama</h2>
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(stats.byCategoria).map(([k, v]) => (
-              <span
-                key={k}
-                className="inline-flex items-center gap-2 rounded-md bg-background px-3 py-1 text-sm border border-border/50"
-              >
-                {k} <span className="text-muted-foreground">· {v}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+        {Object.keys(stats.byCategoria).length > 0 && (
+          <section className="glass-card lg:col-span-2 rounded-2xl p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-sm font-semibold tracking-tight">Distribución por rama</h2>
+              <span className="text-xs text-muted-foreground">{stats.totalConversations} total</span>
+            </div>
+            <div className="space-y-3">
+              {Object.entries(stats.byCategoria)
+                .sort((a, b) => b[1] - a[1])
+                .map(([k, v]) => {
+                  const pct = Math.round((v / stats.totalConversations) * 100);
+                  return (
+                    <div key={k}>
+                      <div className="mb-1.5 flex items-center justify-between text-xs">
+                        <span className="font-medium text-foreground/90">{k}</span>
+                        <span className="text-muted-foreground">
+                          {v} <span className="text-muted-foreground/60">· {pct}%</span>
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary/70">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-primary/80 to-primary/40"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          </section>
+        )}
 
-      {topClients.length > 0 && (
-        <div className="bg-secondary/40 rounded-xl p-4 border border-border/50">
-          <h2 className="text-sm font-medium text-muted-foreground mb-3">Clientes recientes</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {topClients.map((c) => (
-              <div
-                key={c.email}
-                className="flex items-center gap-3 rounded-lg bg-background px-3 py-2 border border-border/50"
-              >
-                <span
-                  className="h-3 w-3 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: `hsl(${clientHue(c.email)} 70% 55%)` }}
-                />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm truncate">{c.email}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {c.count} onboarding{c.count > 1 ? 's' : ''} · última actividad{' '}
-                    {new Date(c.lastActivity).toLocaleDateString('es-ES')}
-                  </p>
+        {topClients.length > 0 && (
+          <section className="glass-card rounded-2xl p-6 lg:col-span-3">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-sm font-semibold tracking-tight">Clientes recientes</h2>
+              <span className="text-xs text-muted-foreground">últimos 6</span>
+            </div>
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+              {topClients.map((c) => (
+                <div
+                  key={c.email}
+                  className="hover-lift flex items-center gap-3 rounded-xl border border-border/50 bg-card/60 p-3"
+                >
+                  <ClientAvatar email={c.email} size={36} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{c.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {c.count} onboarding{c.count > 1 ? 's' : ''} ·{' '}
+                      {new Date(c.lastActivity).toLocaleDateString('es-ES', {
+                        day: 'numeric',
+                        month: 'short',
+                      })}
+                    </p>
+                  </div>
+                  <span
+                    className="h-8 w-1 rounded-full"
+                    style={{ background: `hsl(${clientHue(c.email)} 70% 55%)` }}
+                  />
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   );
 };
 
-const StatCard = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) => (
-  <div className="bg-secondary/50 rounded-xl p-4 border border-border/50">
-    <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
-      {icon}
-      {label}
+const TONE_STYLES: Record<string, { bg: string; ring: string; text: string }> = {
+  violet: { bg: 'bg-violet-500/10', ring: 'ring-violet-500/20', text: 'text-violet-300' },
+  blue: { bg: 'bg-sky-500/10', ring: 'ring-sky-500/20', text: 'text-sky-300' },
+  emerald: { bg: 'bg-emerald-500/10', ring: 'ring-emerald-500/20', text: 'text-emerald-300' },
+  amber: { bg: 'bg-amber-500/10', ring: 'ring-amber-500/20', text: 'text-amber-300' },
+};
+
+const StatCard = ({
+  icon,
+  label,
+  value,
+  tone = 'violet',
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: number;
+  tone?: keyof typeof TONE_STYLES;
+}) => {
+  const t = TONE_STYLES[tone];
+  return (
+    <div className="hover-lift glass-card rounded-2xl p-5">
+      <div className="flex items-start justify-between">
+        <span className={`flex h-9 w-9 items-center justify-center rounded-xl ring-1 ${t.bg} ${t.ring} ${t.text}`}>
+          {icon}
+        </span>
+      </div>
+      <p className="mt-4 font-display text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
+      <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
     </div>
-    <p className="text-2xl font-semibold">{value}</p>
+  );
+};
+
+const CompletionRing = ({ pct }: { pct: number }) => (
+  <div className="flex items-center gap-4">
+    <div
+      className="stat-ring relative flex h-20 w-20 items-center justify-center rounded-full"
+      style={{ ['--pct' as never]: pct }}
+    >
+      <div className="flex h-[68px] w-[68px] items-center justify-center rounded-full bg-card">
+        <span className="font-display text-lg font-semibold tabular-nums">{pct}%</span>
+      </div>
+    </div>
+    <div>
+      <p className="text-xs uppercase tracking-wider text-muted-foreground">Tasa</p>
+      <p className="font-display text-sm font-medium">Completados</p>
+    </div>
   </div>
 );
 
@@ -287,10 +412,15 @@ const EmailsView = ({ adminEmail }: { adminEmail: string }) => {
   };
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      <div className="bg-secondary/50 rounded-xl p-6 border border-border/50">
-        <h2 className="text-lg font-medium mb-4">Agregar email autorizado</h2>
-        <form onSubmit={handleAddEmail} className="flex gap-3">
+    <div className="max-w-2xl space-y-6">
+      <section className="glass-card rounded-2xl p-6">
+        <div className="mb-5">
+          <h2 className="font-display text-lg font-semibold tracking-tight">Agregar email autorizado</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Los emails añadidos aquí podrán iniciar un onboarding.
+          </p>
+        </div>
+        <form onSubmit={handleAddEmail} className="flex gap-2">
           <input
             type="email"
             value={newEmail}
@@ -299,69 +429,77 @@ const EmailsView = ({ adminEmail }: { adminEmail: string }) => {
               setError('');
             }}
             placeholder="nuevo@email.com"
-            className="flex-1 bg-background border border-border rounded-lg px-4 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
+            className="flex-1 rounded-lg border border-border/70 bg-background/60 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 transition focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/15"
             disabled={isAdding}
           />
           <button
             type="submit"
             disabled={isAdding || !newEmail.trim()}
-            className="flex items-center gap-2 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed text-primary-foreground font-medium rounded-lg px-4 py-2.5 transition-colors"
+            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted disabled:shadow-none"
           >
-            {isAdding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            {isAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             Agregar
           </button>
         </form>
-        {error && <p className="text-sm text-destructive mt-2">{error}</p>}
-      </div>
+        {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+      </section>
 
-      <div className="bg-secondary/50 rounded-xl p-6 border border-border/50">
-        <h2 className="text-lg font-medium mb-4">Emails autorizados ({emails.length})</h2>
+      <section className="glass-card rounded-2xl p-6">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="font-display text-lg font-semibold tracking-tight">
+            Emails autorizados
+          </h2>
+          <span className="rounded-full bg-secondary/60 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+            {emails.length}
+          </span>
+        </div>
         {isLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+          <div className="flex items-center justify-center py-10">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
         ) : emails.length === 0 ? (
-          <p className="text-muted-foreground text-center py-8">No hay emails autorizados</p>
+          <p className="py-10 text-center text-sm text-muted-foreground">Sin emails autorizados todavía.</p>
         ) : (
-          <div className="space-y-2">
-            {emails.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between bg-background rounded-lg px-4 py-3 border border-border/30"
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: `hsl(${clientHue(item.email)} 70% 55%)` }}
-                  />
-                  <div>
-                    <p className="text-foreground">{item.email}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Agregado: {new Date(item.created_at).toLocaleDateString('es-ES')}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleDeleteEmail(item.id, item.email)}
-                  disabled={deletingId === item.id || item.email.toLowerCase() === adminEmail.toLowerCase()}
-                  className="p-2 text-muted-foreground hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  title={
-                    item.email.toLowerCase() === adminEmail.toLowerCase()
-                      ? 'No puedes eliminar tu propio email'
-                      : 'Eliminar'
-                  }
+          <div className="space-y-1.5">
+            {emails.map((item) => {
+              const isSelf = item.email.toLowerCase() === adminEmail.toLowerCase();
+              return (
+                <div
+                  key={item.id}
+                  className="hover-lift flex items-center justify-between rounded-xl border border-border/40 bg-card/60 px-3 py-2.5"
                 >
-                  {deletingId === item.id ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Trash2 className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-            ))}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <ClientAvatar email={item.email} size={32} />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{item.email}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Añadido {new Date(item.created_at).toLocaleDateString('es-ES')}
+                      </p>
+                    </div>
+                    {isSelf && (
+                      <span className="rounded-md bg-primary/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-primary">
+                        Tú
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    onClick={() => handleDeleteEmail(item.id, item.email)}
+                    disabled={deletingId === item.id || isSelf}
+                    className="rounded-md p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+                    title={isSelf ? 'No puedes eliminar tu propio email' : 'Eliminar'}
+                  >
+                    {deletingId === item.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 };

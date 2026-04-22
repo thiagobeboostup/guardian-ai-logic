@@ -84,6 +84,7 @@
 @layer utilities {
   .font-display {
     font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: -0.01em;
   }
 
   .subtle-glow {
@@ -95,5 +96,38 @@
     background: linear-gradient(hsl(240 10% 6%), hsl(240 10% 6%)) padding-box,
                 linear-gradient(135deg, hsl(320 70% 50% / 0.5), hsl(320 70% 50% / 0.1)) border-box;
     border: 1px solid transparent;
+  }
+
+  .glass-card {
+    background: linear-gradient(180deg, hsl(240 10% 8% / 0.8), hsl(240 10% 6% / 0.4));
+    border: 1px solid hsl(240 10% 15% / 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .hover-lift {
+    transition: transform 200ms ease, border-color 200ms ease, background 200ms ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-1px);
+    border-color: hsl(320 70% 50% / 0.35);
+  }
+
+  .surface-sheen {
+    background:
+      radial-gradient(120% 80% at 100% 0%, hsl(320 70% 50% / 0.10), transparent 55%),
+      radial-gradient(80% 60% at 0% 100%, hsl(280 60% 40% / 0.08), transparent 55%),
+      linear-gradient(180deg, hsl(240 10% 8%), hsl(240 10% 5%));
+  }
+
+  .stat-ring {
+    background: conic-gradient(
+      hsl(320 70% 50%) calc(var(--pct, 0) * 1%),
+      hsl(240 10% 15%) 0
+    );
+  }
+
+  .divider-soft {
+    background: linear-gradient(90deg, transparent, hsl(240 10% 20% / 0.6), transparent);
   }
 }

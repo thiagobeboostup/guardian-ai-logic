@@ -136,20 +136,20 @@ const OnboardingsManager = ({ filterEmail = null }: OnboardingsManagerProps = {}
   return (
     <div className="space-y-6">
       {/* Métricas */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard icon={<Users className="w-4 h-4" />} label="Total" value={stats.total} />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatCard icon={<Users className="h-4 w-4" />} label="Total" value={stats.total} />
         <StatCard
-          icon={<CheckCircle2 className="w-4 h-4 text-primary" />}
+          icon={<CheckCircle2 className="h-4 w-4 text-primary" />}
           label="Completados"
           value={stats.completed}
         />
         <StatCard
-          icon={<Clock className="w-4 h-4 text-muted-foreground" />}
+          icon={<Clock className="h-4 w-4 text-muted-foreground" />}
           label="En progreso"
           value={stats.inProgress}
         />
         <StatCard
-          icon={<MessageSquare className="w-4 h-4" />}
+          icon={<MessageSquare className="h-4 w-4" />}
           label="Categorías"
           value={Object.keys(stats.byCat).length}
         />
@@ -159,22 +159,26 @@ const OnboardingsManager = ({ filterEmail = null }: OnboardingsManagerProps = {}
       {Object.keys(stats.byCat).length > 0 && (
         <div className="flex flex-wrap gap-2">
           {Object.entries(stats.byCat).map(([k, v]) => (
-            <Badge key={k} variant="outline">
-              {k}: {v}
-            </Badge>
+            <span
+              key={k}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-3 py-1 text-xs font-medium"
+            >
+              {k}
+              <span className="text-muted-foreground">· {v}</span>
+            </span>
           ))}
         </div>
       )}
 
       {/* Filtros */}
-      <div className="flex flex-col md:flex-row gap-3">
+      <div className="flex flex-col gap-3 md:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por email..."
-            className="pl-9"
+            className="border-border/50 bg-card/60 pl-9 focus-visible:ring-primary/30"
           />
         </div>
         <Select value={filterCategoria} onValueChange={setFilterCategoria}>
@@ -203,13 +207,13 @@ const OnboardingsManager = ({ filterEmail = null }: OnboardingsManagerProps = {}
       </div>
 
       {/* Tabla */}
-      <div className="bg-secondary/30 rounded-xl border border-border/50 overflow-hidden">
+      <div className="glass-card overflow-hidden rounded-2xl">
         {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+          <div className="flex items-center justify-center py-14">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
         ) : filtered.length === 0 ? (
-          <p className="text-muted-foreground text-center py-12">No se encontraron onboardings</p>
+          <p className="py-14 text-center text-sm text-muted-foreground">No se encontraron onboardings</p>
         ) : (
           <Table>
             <TableHeader>
@@ -290,12 +294,12 @@ const StatCard = ({
   label: string;
   value: number;
 }) => (
-  <div className="bg-secondary/50 rounded-xl p-4 border border-border/50">
-    <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+  <div className="glass-card hover-lift rounded-2xl p-4">
+    <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
       {icon}
       {label}
     </div>
-    <p className="text-2xl font-semibold">{value}</p>
+    <p className="font-display text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
   </div>
 );
 
