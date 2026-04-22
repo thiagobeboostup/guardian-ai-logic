@@ -89,7 +89,14 @@ serve(async (req) => {
       .eq('email', email.toLowerCase())
       .maybeSingle();
 
-    console.log(`Enviando brief: email=${email}, categoria=${categoria}, messages=${messages?.length || 0}, opportunity_id=${emailData?.opportunity_id || 'none'}`);
+    // Fetch the structured onboarding data extracted by the rama chat agent
+    const { data: convData } = await supabase
+      .from('conversations')
+      .select('extracted_data')
+      .eq('id', conversationId)
+      .maybeSingle();
+
+    console.log(`Enviando brief: email=${email}, categoria=${categoria}, messages=${messages?.length || 0}, opportunity_id=${emailData?.opportunity_id || 'none'}, extracted_data=${convData?.extracted_data ? 'yes' : 'no'}`);
 
     const briefPayload = {
       email,
@@ -100,6 +107,7 @@ serve(async (req) => {
         content: m.content,
         timestamp: m.created_at,
       })),
+      extracted_data: convData?.extracted_data || null,
       completedAt: new Date().toISOString(),
     };
 
@@ -113,6 +121,7 @@ serve(async (req) => {
       categoria,
       opportunity_id: emailData?.opportunity_id || null,
       opportunity_data: emailData?.opportunity_data || null,
+      extracted_data: convData?.extracted_data || null,
       completedAt: new Date().toISOString(),
     };
 
