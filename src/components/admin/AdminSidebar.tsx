@@ -58,19 +58,20 @@ const AdminSidebar = ({
   refreshKey,
 }: AdminSidebarProps) => {
   const [clients, setClients] = useState<ClientRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchClients = async () => {
-      setLoading(true);
       const { data, error } = await supabase
         .from('conversations')
         .select('email, updated_at')
         .order('updated_at', { ascending: false });
 
+      if (cancelled) return;
       if (error) {
         console.error('Error fetching clients:', error);
-        setLoading(false);
+        setInitialLoading(false);
         return;
       }
 
@@ -86,10 +87,14 @@ const AdminSidebar = ({
         }
       }
       setClients(Array.from(byEmail.values()));
-      setLoading(false);
+      setInitialLoading(false);
     };
     fetchClients();
+    return () => {
+      cancelled = true;
+    };
   }, [refreshKey]);
+  const loading = initialLoading;
 
   return (
     <Sidebar className="border-r border-sidebar-border/70">
