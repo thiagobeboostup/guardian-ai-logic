@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Plus, Trash2, Loader2, ArrowLeft, Shield } from 'lucide-react';
 import logo from '@/assets/logo.png';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import OnboardingsManager from './OnboardingsManager';
 
 interface AllowedEmail {
   id: string;
@@ -136,7 +138,14 @@ const AdminPanel = ({ adminEmail, onLogout }: AdminPanelProps) => {
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6">
-        <div className="max-w-2xl mx-auto space-y-6">
+        <div className="max-w-5xl mx-auto">
+          <Tabs defaultValue="emails" className="w-full">
+            <TabsList className="mb-6">
+              <TabsTrigger value="emails">Emails autorizados</TabsTrigger>
+              <TabsTrigger value="onboardings">Onboardings</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="emails" className="space-y-6 max-w-2xl">
           {/* Add Email Form */}
           <div className="bg-secondary/50 rounded-xl p-6 border border-border/50">
             <h2 className="text-lg font-medium mb-4">Agregar Email Autorizado</h2>
