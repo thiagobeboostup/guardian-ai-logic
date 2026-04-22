@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Plus, Trash2, Loader2, CheckCircle2, Clock, Users, MessageSquare } from 'lucide-react';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
@@ -34,7 +34,6 @@ const isCompleted = (text: string) => COMPLETION_PATTERNS.some((re) => re.test(t
 const AdminPanel = ({ adminEmail, onLogout }: AdminPanelProps) => {
   const [view, setView] = useState<AdminView>('dashboard');
   const [selectedClient, setSelectedClient] = useState<string | null>(null);
-  const [sidebarRefreshKey, setSidebarRefreshKey] = useState(0);
 
   return (
     <SidebarProvider>
@@ -44,7 +43,6 @@ const AdminPanel = ({ adminEmail, onLogout }: AdminPanelProps) => {
         selectedClient={selectedClient}
         onSelectClient={setSelectedClient}
         onLogout={onLogout}
-        refreshKey={sidebarRefreshKey}
       />
       <SidebarInset className="surface-sheen">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b border-border/40 bg-background/70 px-6 backdrop-blur-xl">
@@ -71,7 +69,7 @@ const AdminPanel = ({ adminEmail, onLogout }: AdminPanelProps) => {
         </header>
         <div className="flex-1 overflow-y-auto px-6 py-8">
           <div className="mx-auto max-w-6xl">
-            {view === 'dashboard' && <DashboardView onRefreshSidebar={() => setSidebarRefreshKey((k) => k + 1)} />}
+            {view === 'dashboard' && <DashboardView />}
             {view === 'emails' && <EmailsView adminEmail={adminEmail} />}
             {view === 'onboardings' && <OnboardingsManager filterEmail={selectedClient} />}
           </div>
@@ -85,7 +83,7 @@ const AdminPanel = ({ adminEmail, onLogout }: AdminPanelProps) => {
 // Dashboard: aggregate metrics across all conversations + per-client preview
 // ─────────────────────────────────────────────────────────────────────────────
 
-const DashboardView = ({ onRefreshSidebar }: { onRefreshSidebar: () => void }) => {
+const DashboardView = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [topClients, setTopClients] = useState<{ email: string; count: number; lastActivity: string }[]>([]);
   const [loading, setLoading] = useState(true);
@@ -146,10 +144,9 @@ const DashboardView = ({ onRefreshSidebar }: { onRefreshSidebar: () => void }) =
           .slice(0, 6),
       );
       setLoading(false);
-      onRefreshSidebar();
     };
     load();
-  }, [onRefreshSidebar]);
+  }, []);
 
   if (loading || !stats) {
     return (
