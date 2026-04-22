@@ -1,8 +1,37 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import logo from '@/assets/logo.png';
-import { Send, ArrowRight, Loader2, User, Users, Building2, MapPin, ShoppingBag } from 'lucide-react';
+import { Send, ArrowRight, Loader2, User, Users, Building2, MapPin, ShoppingBag, Check } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import OnboardingProgress from './OnboardingProgress';
+
+interface AvatarCandidate {
+  number: number;
+  title: string;
+  bullets: string[];
+}
+
+/**
+ * Parse the 10-avatar block the agent emits at the end of sección 2.1.
+ * Looking for repeated `**#N · Título**` headings followed by bullets.
+ * Returns null unless we find at least 6 avatars (more lenient than 10 so
+ * small variations in the LLM output still trigger the button UI).
+ */
+const parseAvatarCandidates = (text: string): AvatarCandidate[] | null => {
+  const blockRe = /\*\*\s*#(\d{1,2})\s*[·•\-:–—]\s*([^*\n]+?)\s*\*\*([\s\S]*?)(?=\*\*\s*#\d{1,2}\s*[·•\-:–—]|\n\s*Elige|\n\s*Selecciona|$)/g;
+  const candidates: AvatarCandidate[] = [];
+  let match;
+  while ((match = blockRe.exec(text)) !== null) {
+    const number = Number(match[1]);
+    const title = match[2].trim();
+    const bullets = match[3]
+      .split('\n')
+      .map((l) => l.replace(/^\s*[-•*]\s*/, '').trim())
+      .filter((l) => l.length > 0 && !/^Elige|Selecciona/i.test(l));
+    candidates.push({ number, title, bullets });
+  }
+  if (candidates.length < 6) return null;
+  return candidates.sort((a, b) => a.number - b.number);
+};
 interface Message {
   id: string;
   content: string;
@@ -22,6 +51,7 @@ const OnboardingWidget = () => {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [selectedCategoria, setSelectedCategoria] = useState<string | null>(null);
   const [pendingBusinessType, setPendingBusinessType] = useState<typeof businessTypes[0] | null>(null);
+  const [avatarSelection, setAvatarSelection] = useState<Set<number>>(new Set());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({
@@ -461,6 +491,52 @@ const OnboardingWidget = () => {
     }
     setChatState('USER_CAN_TYPE');
   };
+  const sendAsUser = async (content: string) => {
+    if (!conversationId || chatState !== 'USER_CAN_TYPE') return;
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      content,
+      role: 'user',
+      timestamp: new Date()
+    };
+    setMessages(prev => [...prev, userMessage]);
+    setInput('');
+    setChatState('WAITING_FOR_AI');
+    await saveMessage(conversationId, userMessage.content, 'user');
+    try {
+      const all = [...messages, userMessage];
+      let responseText: string;
+      if (isRamaA(selectedCategoria)) responseText = await sendToRamaA(all);
+      else if (isB2C(selectedCategoria)) responseText = await sendToB2C(all);
+      else if (isNegocioLocal(selectedCategoria)) responseText = await sendToNegocioLocal(all);
+      else if (isEcommerce(selectedCategoria)) responseText = await sendToEcommerce(all);
+      else if (isB2B(selectedCategoria)) responseText = await sendToB2B(all);
+      else responseText = await sendToWebhook(content, selectedCategoria);
+      const assistantMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        content: responseText,
+        role: 'assistant',
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, assistantMessage]);
+      await saveMessage(conversationId, responseText, 'assistant');
+      await checkAndSendBriefWebhook([...all, assistantMessage], responseText);
+    } catch (err) {
+      console.error('Error sending:', err);
+    }
+    setChatState('USER_CAN_TYPE');
+  };
+
+  const handleConfirmAvatarSelection = async () => {
+    if (avatarSelection.size === 0 || avatarSelection.size > 2) return;
+    const nums = Array.from(avatarSelection).sort((a, b) => a - b);
+    const content = nums.length === 1
+      ? `Me quedo con el #${nums[0]}`
+      : `Me quedo con el #${nums[0]} y el #${nums[1]}`;
+    setAvatarSelection(new Set());
+    await sendAsUser(content);
+  };
+
   const handleSend = async () => {
     if (!input.trim() || chatState !== 'USER_CAN_TYPE' || !conversationId) return;
     const userMessage: Message = {
@@ -724,17 +800,99 @@ const OnboardingWidget = () => {
           })}
             </div>
           </div> : <>
-            {messages.map(message => <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] p-3 rounded-2xl transition-all ${message.role === 'user' ? 'bg-primary/15 border border-primary/30 text-foreground' : 'bg-secondary text-secondary-foreground'}`}>
-                  <p className="text-sm leading-relaxed">{message.content}</p>
-                  <span className="text-xs text-muted-foreground mt-1 block opacity-70">
-                    {message.timestamp.toLocaleTimeString('es-ES', {
-                hour: '2-digit',
-                minute: '2-digit'
-              })}
-                  </span>
+            {messages.map((message, idx) => {
+              const isLast = idx === messages.length - 1;
+              const candidates = message.role === 'assistant' ? parseAvatarCandidates(message.content) : null;
+              const interactive = !!candidates && isLast && chatState === 'USER_CAN_TYPE';
+              if (candidates) {
+                const intro = message.content.split(/\*\*\s*#\d/)[0].trim();
+                return (
+                  <div key={message.id} className="flex justify-start">
+                    <div className="w-full max-w-[95%] space-y-3">
+                      {intro && (
+                        <div className="bg-secondary text-secondary-foreground p-3 rounded-2xl">
+                          <p className="text-sm leading-relaxed whitespace-pre-wrap">{intro}</p>
+                        </div>
+                      )}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {candidates.map((c) => {
+                          const selected = avatarSelection.has(c.number);
+                          const disabled = !interactive || (!selected && avatarSelection.size >= 2);
+                          return (
+                            <button
+                              key={c.number}
+                              type="button"
+                              onClick={() => {
+                                if (!interactive) return;
+                                setAvatarSelection((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(c.number)) next.delete(c.number);
+                                  else if (next.size < 2) next.add(c.number);
+                                  return next;
+                                });
+                              }}
+                              disabled={disabled}
+                              className={`text-left p-3 rounded-xl border transition-all duration-200 ${
+                                selected
+                                  ? 'bg-primary/15 border-primary/60 ring-1 ring-primary/40'
+                                  : interactive
+                                    ? 'bg-secondary/60 hover:bg-secondary border-border/50 hover:border-primary/40'
+                                    : 'bg-secondary/30 border-border/30 opacity-70 cursor-default'
+                              }`}
+                            >
+                              <div className="flex items-start gap-2 mb-1.5">
+                                <span className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-[11px] font-semibold ${
+                                  selected ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary'
+                                }`}>
+                                  {selected ? <Check className="h-3.5 w-3.5" /> : `#${c.number}`}
+                                </span>
+                                <p className="font-medium text-sm leading-tight text-foreground">{c.title}</p>
+                              </div>
+                              <ul className="space-y-0.5 pl-8">
+                                {c.bullets.map((b, i) => (
+                                  <li key={i} className="text-[11px] text-muted-foreground leading-snug">
+                                    {b}
+                                  </li>
+                                ))}
+                              </ul>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {interactive && (
+                        <div className="flex items-center justify-between gap-3 bg-secondary/40 border border-border/50 rounded-xl p-3">
+                          <span className="text-xs text-muted-foreground">
+                            {avatarSelection.size === 0
+                              ? 'Elige hasta 2'
+                              : avatarSelection.size === 1
+                                ? '1 seleccionado · podés elegir uno más'
+                                : '2 seleccionados'}
+                          </span>
+                          <button
+                            onClick={handleConfirmAvatarSelection}
+                            disabled={avatarSelection.size === 0}
+                            className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed text-primary-foreground text-sm font-medium rounded-lg px-4 py-2 transition"
+                          >
+                            Confirmar
+                            <ArrowRight className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[85%] p-3 rounded-2xl transition-all ${message.role === 'user' ? 'bg-primary/15 border border-primary/30 text-foreground' : 'bg-secondary text-secondary-foreground'}`}>
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                    <span className="text-xs text-muted-foreground mt-1 block opacity-70">
+                      {message.timestamp.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
                 </div>
-              </div>)}
+              );
+            })}
 
             {isWaitingForAI && <div className="flex justify-start">
                 <div className="bg-secondary p-3 rounded-2xl">
