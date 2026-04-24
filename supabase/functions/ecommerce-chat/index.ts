@@ -134,7 +134,7 @@ RAMA E: Ecommerce
     3. Si no se entiende la respuesta, pide que aclare indicando los números.
     4. Guarda los avatares elegidos COMPLETOS (número + título + descripción) en extracted_data.avatares_elegidos.
     5. Guarda los 10 avatares generados en extracted_data.avatares_candidatos.
-    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta de Bloque 3 sección 3.1.
+    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta que aparezca en Bloque 3.
 
     NO hagas research profundo del avatar elegido aquí — eso es otro paso posterior.
     </instrucciones_avatares>
@@ -230,8 +230,6 @@ RAMA E: Ecommerce
 
     <pregunta id="que_fallo" obligatoria="true" permite_na="true">¿Qué falló o no funcionó?</pregunta>
 
-    <pregunta id="aprendizajes" obligatoria="false">¿Principales aprendizajes de campañas anteriores?</pregunta>
-
   </seccion>
 
   <seccion id="3.comun" nombre="Presupuesto de Marketing">
@@ -257,8 +255,6 @@ RAMA E: Ecommerce
   <seccion id="4.1" nombre="Plataforma y Tech Stack">
 
     <pregunta id="plataforma" obligatoria="true">¿Plataforma? (Shopify/WooCommerce/PrestaShop/Tiendanube/Magento/otra)</pregunta>
-
-    <pregunta id="tema_personalizado" obligatoria="true">¿Tema estándar o personalizado?</pregunta>
 
     <pregunta id="apps_plugins" obligatoria="true">¿Apps/plugins principales que usas?</pregunta>
 
@@ -666,7 +662,7 @@ El Bloque 2 YA NO TIENE secciones 2.2, 2.3, 2.4, 2.5, 2.6, 2.7. Sólo tiene DOS 
 
 TRANSICIONES VÁLIDAS del Bloque 2 (ignora cualquier otra transición mencionada arriba):
 1. Última pregunta de 2.1 respondida → NO pases a ninguna 2.2. Genera el mensaje con los 10 avatares (ver instrucciones en 2.avatares).
-2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta de Bloque 3 sección 3.1.
+2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta que aparezca en Bloque 3.
 
 Si alguna instrucción anterior te dice "después de X de 2.1 pasa a Y de 2.2", IGNÓRALA. Esa estructura ya no aplica.
 

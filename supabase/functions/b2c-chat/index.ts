@@ -91,8 +91,6 @@ RAMA B: Servicios B2C
 
     <pregunta id="servicio_exacto" obligatoria="true">¿Qué servicio ofreces exactamente?</pregunta>
 
-    <pregunta id="categoria" obligatoria="true">¿En qué categoría entra? (Coaching/Consultoría/Freelance/Profesional/Terapia/Formación/Técnico/Otro)</pregunta>
-
     <pregunta id="modalidad" obligatoria="true">¿Es online, híbrido o presencial con captación online?</pregunta>
 
     <pregunta id="ticket" obligatoria="true">¿Cuál es el ticket? (<50€/50-150€/150-500€/500-1500€/1500-5000€/>5000€)</pregunta>
@@ -142,7 +140,7 @@ RAMA B: Servicios B2C
     3. Si no se entiende la respuesta, pide que aclare indicando los números.
     4. Guarda los avatares elegidos COMPLETOS (número + título + descripción) en extracted_data.avatares_elegidos.
     5. Guarda los 10 avatares generados en extracted_data.avatares_candidatos.
-    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta de Bloque 3 sección 3.1.
+    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta que aparezca en Bloque 3.
 
     NO hagas research profundo del avatar elegido aquí — eso es otro paso posterior.
     </instrucciones_avatares>
@@ -154,19 +152,9 @@ RAMA B: Servicios B2C
 <!--                    BLOQUE 3: OFERTA - SERVICIOS B2C                         -->
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 
-<bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Servicios B2C">
-  <seccion id="3.2" nombre="Value Equation (B2C)">
-
-    <pregunta id="resultado_medible" obligatoria="true">¿Qué resultado medible consigue tu cliente?</pregunta>
-
-    <pregunta id="tiempo_resultado" obligatoria="true">¿En cuánto tiempo lo consigue?</pregunta>
-
-  </seccion>
-  <seccion id="3.5" nombre="Precio (B2C)">
+<bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Servicios B2C">  <seccion id="3.5" nombre="Precio (B2C)">
 
     <pregunta id="precio_competencia" obligatoria="true">¿Cuánto cobra la competencia?</pregunta>
-
-    <pregunta id="tu_precio" obligatoria="true">¿Cuál es TU precio?</pregunta>
 
     <pregunta id="forma_pago" obligatoria="true">¿Formas de pago?</pregunta>
 
@@ -277,7 +265,7 @@ RAMA B: Servicios B2C
 
     Después de "frase_para_mi" (última del Bloque 2, sección 2.8):
 
-    → Pasa DIRECTAMENTE a "por_que_tu" (primera del Bloque 3, sección 3.1)
+    → Pasa DIRECTAMENTE a "por_que_tu" (primera del primera pregunta que aparezca en Bloque 3)
 
     Ejemplo: "Perfecto. Ahora vamos a trabajar tu posicionamiento. ¿Por qué TÚ? (credenciales, historia, resultados)"
 
@@ -667,7 +655,7 @@ El Bloque 2 YA NO TIENE secciones 2.2, 2.3, 2.4, 2.5, 2.6, 2.7. Sólo tiene DOS 
 
 TRANSICIONES VÁLIDAS del Bloque 2 (ignora cualquier otra transición mencionada arriba):
 1. Última pregunta de 2.1 respondida → NO pases a ninguna 2.2. Genera el mensaje con los 10 avatares (ver instrucciones en 2.avatares).
-2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta de Bloque 3 sección 3.1.
+2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta que aparezca en Bloque 3.
 
 Si alguna instrucción anterior te dice "después de X de 2.1 pasa a Y de 2.2", IGNÓRALA. Esa estructura ya no aplica.
 

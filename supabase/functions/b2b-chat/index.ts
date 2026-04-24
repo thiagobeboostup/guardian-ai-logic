@@ -102,7 +102,7 @@ RAMA C: B2B
     3. Si no se entiende la respuesta, pide que aclare indicando los números.
     4. Guarda los avatares elegidos COMPLETOS (número + título + descripción) en extracted_data.avatares_elegidos.
     5. Guarda los 10 avatares generados en extracted_data.avatares_candidatos.
-    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta de Bloque 3 sección 3.1.
+    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta que aparezca en Bloque 3.
 
     NO hagas research profundo del avatar elegido aquí — eso es otro paso posterior.
     </instrucciones_avatares>
@@ -160,8 +160,6 @@ RAMA C: B2B
     <pregunta id="kpis_adicionales" obligatoria="true">KPIs base: Leads/mes, Tasa contacto, Tasa cualificación, Tasa demo, Tasa cierre, Ciclo venta, Deal value, Pipeline value. ¿KPIs adicionales?</pregunta>
     <pregunta id="objetivos_metricas" obligatoria="true">¿Objetivos por métrica?</pregunta>
     <pregunta id="calidad_lead_origen" obligatoria="true">¿Calidad de lead por origen?</pregunta>
-    <pregunta id="dashboard" obligatoria="true">¿Dashboard necesario?</pregunta>
-    <pregunta id="reportes" obligatoria="true">¿Reportes periódicos?</pregunta>
   </seccion>
 
 </bloque>
@@ -197,14 +195,13 @@ RAMA C: B2B
     Ejemplo: "Entendido. Ahora vamos a conocer tu negocio B2B en detalle. ¿Qué servicio B2B vendes? (agencia/consultoría/SaaS/formación/otro)"
     
     Después de "quien_recomienda_proveedores" (última del Bloque 2, sección 2.8):
-    → Pasa DIRECTAMENTE a "tipo_servicio" (primera del Bloque 3, sección 3.1)
+    → Pasa DIRECTAMENTE a "tipo_servicio" (primera del primera pregunta que aparezca en Bloque 3)
     Ejemplo: "Perfecto. Ahora vamos a trabajar tu oferta B2B. ¿Qué tipo de servicio ofreces?"
     
     Después de "compromiso" (última del Bloque 3, sección 3.comun):
     → Pasa DIRECTAMENTE a "crm_actual" (primera del Bloque 4, sección 4.1)
     Ejemplo: "Entendido. Última parte: pipeline y operativa. ¿Tienes CRM/pipeline actual? ¿Cuál?"
     
-    Después de "reportes" (última del Bloque 4, sección 4.10):
     → ONBOARDING COMPLETADO
   </regla>
 </reglas_progresion>
@@ -243,7 +240,6 @@ BLOQUE 3:
 - compromiso (3.comun) → crm_actual (4.1)
 
 BLOQUE 4:
-- reportes (4.10) → ONBOARDING COMPLETADO
 </control_flujo>
 
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
@@ -468,7 +464,7 @@ El Bloque 2 YA NO TIENE secciones 2.2, 2.3, 2.4, 2.5, 2.6, 2.7. Sólo tiene DOS 
 
 TRANSICIONES VÁLIDAS del Bloque 2 (ignora cualquier otra transición mencionada arriba):
 1. Última pregunta de 2.1 respondida → NO pases a ninguna 2.2. Genera el mensaje con los 10 avatares (ver instrucciones en 2.avatares).
-2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta de Bloque 3 sección 3.1.
+2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta que aparezca en Bloque 3.
 
 Si alguna instrucción anterior te dice "después de X de 2.1 pasa a Y de 2.2", IGNÓRALA. Esa estructura ya no aplica.
 
