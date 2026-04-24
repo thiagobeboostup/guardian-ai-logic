@@ -101,7 +101,7 @@ RAMA D: Negocio Local
     3. Si no se entiende la respuesta, pide que aclare indicando los números.
     4. Guarda los avatares elegidos COMPLETOS (número + título + descripción) en extracted_data.avatares_elegidos.
     5. Guarda los 10 avatares generados en extracted_data.avatares_candidatos.
-    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta de Bloque 3 sección 3.1 (Modelo de Servicio).
+    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta que aparezca en Bloque 3.
 
     NO hagas research profundo del avatar elegido aquí — eso es otro paso posterior.
     </instrucciones_avatares>
@@ -111,12 +111,7 @@ RAMA D: Negocio Local
 
 <!-- BLOQUE 3: OFERTA - NEGOCIO LOCAL -->
 
-<bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Negocio Local">
-
-  <seccion id="3.1" nombre="Modelo de Servicio">
-    <pregunta id="confirmar_modelo" obligatoria="true">Confirma tu modelo de servicio: ¿Recurrente fijo / Recurrente variable / Puntual con repetición / Puntual único?</pregunta>
-  </seccion>
-  <seccion id="3.3" nombre="Value Equation Local">
+<bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Negocio Local">  <seccion id="3.3" nombre="Value Equation Local">
     <pregunta id="resultado_visible" obligatoria="true">¿Qué resultado VISIBLE obtiene tu cliente?</pregunta>
     <pregunta id="experiencia_anos" obligatoria="true">¿Cuántos años de experiencia tienes?</pregunta>
     <pregunta id="clientes_atendidos" obligatoria="true">¿Cuántos clientes has atendido?</pregunta>
@@ -128,7 +123,6 @@ RAMA D: Negocio Local
     <pregunta id="precio_competencia" obligatoria="true">¿Cuánto cobra la competencia por lo mismo?</pregunta>
     <pregunta id="coste_servicio" obligatoria="true">¿Cuál es tu coste real por servicio? (materiales + tiempo + fijos prorrateados)</pregunta>
     <pregunta id="margen" obligatoria="true">¿Cuál es tu margen? (debe ser >30%)</pregunta>
-    <pregunta id="paquetes_niveles" obligatoria="true">¿Ofreces paquetes, bonos de sesiones o niveles de servicio?</pregunta>
     <pregunta id="formas_pago" obligatoria="true">¿Formas de pago? (efectivo/tarjeta/bizum/financiación)</pregunta>
     <pregunta id="descuentos_actuales" obligatoria="true">¿Tienes descuentos o promociones activas? ¿Cuáles?</pregunta>
     <pregunta id="precio_percepcion" obligatoria="true">¿Tus clientes perciben tu precio como caro, justo o barato?</pregunta>
@@ -204,7 +198,7 @@ RAMA D: Negocio Local
     → Pasa DIRECTAMENTE a "tipo_negocio" (primera del Bloque 2, sección 2.1)
     
     Después de "que_haces_para_vuelvan" (última del Bloque 2, sección 2.5):
-    → Pasa DIRECTAMENTE a "confirmar_modelo" (primera del Bloque 3, sección 3.1)
+    → Pasa DIRECTAMENTE a "confirmar_modelo" (primera del primera pregunta que aparezca en Bloque 3)
     
     Después de "compromiso" (última del Bloque 3, sección 3.comun):
     → Pasa DIRECTAMENTE a "crm_actual" (primera del Bloque 4, sección 4.1)
@@ -451,7 +445,7 @@ El Bloque 2 YA NO TIENE secciones 2.2, 2.3, 2.4, 2.5, 2.6, 2.7. Sólo tiene DOS 
 
 TRANSICIONES VÁLIDAS del Bloque 2 (ignora cualquier otra transición mencionada arriba):
 1. Última pregunta de 2.1 respondida → NO pases a ninguna 2.2. Genera el mensaje con los 10 avatares (ver instrucciones en 2.avatares).
-2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta de Bloque 3 sección 3.1 (Modelo de Servicio).
+2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta que aparezca en Bloque 3.
 
 Si alguna instrucción anterior te dice "después de X de 2.1 pasa a Y de 2.2", IGNÓRALA. Esa estructura ya no aplica.
 
