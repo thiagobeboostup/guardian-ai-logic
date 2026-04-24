@@ -790,7 +790,7 @@ serve(async (req) => {
     // Clean the response - remove the JSON metadata block if present
     let cleanedMessage = assistantMessage;
     await persistExtractedData(assistantMessage, conversationId);
-    const jsonBlockRegex = /```extracted_data[\s\S]*?```/g;
+    const jsonBlockRegex = /```(?:extracted_data|json)?\s*\n?\{[\s\S]*?(?:campos_extraidos|avatares_candidatos|avatares_elegidos|onboarding_completado)[\s\S]*?```/g;
     cleanedMessage = cleanedMessage.replace(jsonBlockRegex, '').trim();
 
     console.log('OpenAI response received, cleaned message length:', cleanedMessage.length);
