@@ -4,6 +4,8 @@ import { Plus, Trash2, Loader2, CheckCircle2, Clock, Users, MessageSquare } from
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import AdminSidebar, { type AdminView, clientHue, ClientAvatar } from './AdminSidebar';
 import OnboardingsManager from './OnboardingsManager';
+import PipelineKanban from './PipelineKanban';
+import ClientDetailView from './ClientDetailView';
 
 interface AllowedEmail {
   id: string;
@@ -54,9 +56,11 @@ const AdminPanel = ({ adminEmail, onLogout }: AdminPanelProps) => {
             <span className="font-display font-medium tracking-tight text-foreground">
               {view === 'dashboard' && 'Dashboard'}
               {view === 'emails' && 'Emails autorizados'}
-              {view === 'onboardings' && (selectedClient ? 'Cliente' : 'Onboardings')}
+              {view === 'onboardings' && 'Onboardings'}
+              {view === 'pipeline' && 'Pipeline'}
+              {view === 'client' && 'Cliente'}
             </span>
-            {view === 'onboardings' && selectedClient && (
+            {view === 'client' && selectedClient && (
               <>
                 <span className="text-muted-foreground/60">/</span>
                 <span className="inline-flex items-center gap-2 rounded-md bg-secondary/60 px-2 py-0.5 text-xs font-medium">
@@ -71,7 +75,24 @@ const AdminPanel = ({ adminEmail, onLogout }: AdminPanelProps) => {
           <div className="mx-auto max-w-6xl">
             {view === 'dashboard' && <DashboardView />}
             {view === 'emails' && <EmailsView adminEmail={adminEmail} />}
-            {view === 'onboardings' && <OnboardingsManager filterEmail={selectedClient} />}
+            {view === 'onboardings' && <OnboardingsManager filterEmail={null} />}
+            {view === 'pipeline' && (
+              <PipelineKanban
+                onOpenClient={(email) => {
+                  setSelectedClient(email);
+                  setView('client');
+                }}
+              />
+            )}
+            {view === 'client' && selectedClient && (
+              <ClientDetailView
+                email={selectedClient}
+                onBack={() => {
+                  setSelectedClient(null);
+                  setView('pipeline');
+                }}
+              />
+            )}
           </div>
         </div>
       </SidebarInset>
