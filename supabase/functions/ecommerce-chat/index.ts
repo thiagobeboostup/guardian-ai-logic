@@ -62,55 +62,14 @@ RAMA E: Ecommerce
 
     <pregunta id="objetivo_12_meses" obligatoria="true">¿Cuál es el objetivo principal de la tienda para los próximos 12 meses?</pregunta>
 
-    <pregunta id="objetivo_largo" obligatoria="true">¿Y a medio-largo plazo (2-3 años)?</pregunta>
-
-    <pregunta id="hitos" obligatoria="false">¿Hay algún hito específico que queráis alcanzar? (facturación, número de pedidos, expansión...)</pregunta>
-
-    <pregunta id="definicion_exito" obligatoria="true">¿Qué tiene que pasar para que consideréis este año un éxito?</pregunta>
-
-    <pregunta id="rol_marketing" obligatoria="true">¿Qué papel esperáis que juegue el marketing en conseguir vuestros objetivos?</pregunta>
-
-    <pregunta id="resultado_exitoso" obligatoria="true">¿Qué consideraríais un resultado exitoso de las acciones de marketing?</pregunta>
-
-    <pregunta id="kpis_actuales" obligatoria="true" permite_na="true">¿Tenéis KPIs de marketing definidos actualmente? ¿Cuáles?</pregunta>
-
     <pregunta id="leads_necesarios" obligatoria="true">¿Cuántos pedidos/clientes nuevos necesitáis al mes para cumplir objetivos?</pregunta>
 
   </seccion>
-
-  <seccion id="1.3" nombre="Histórico de Marketing">
-
-    <pregunta id="acciones_realizadas" obligatoria="true" permite_na="true">¿Qué acciones de marketing habéis realizado hasta ahora? (listado general)</pregunta>
-
-    <pregunta id="canales" obligatoria="true">¿En qué canales habéis invertido? (Meta Ads, Google Ads, TikTok Ads, SEO, email marketing, influencers...)</pregunta>
-
-    <pregunta id="inversion_canal" obligatoria="false">¿Cuánto habéis invertido aproximadamente en cada canal?</pregunta>
-
-    <pregunta id="agencias_previas" obligatoria="true" permite_na="true">¿Habéis trabajado con otras agencias o freelances? ¿Cómo fue la experiencia?</pregunta>
-
-    <pregunta id="cpl_canal" obligatoria="true" permite_na="true">¿Cuál ha sido el coste por adquisición en cada canal?</pregunta>
-
-    <pregunta id="cac" obligatoria="true" permite_na="true">¿Cuál ha sido el coste de adquisición de cliente (CAC)?</pregunta>
-
-    <pregunta id="roas" obligatoria="true" permite_na="true">¿Cuál fue el ROAS aproximado?</pregunta>
-
-    <pregunta id="mejor_canal" obligatoria="true">¿Qué canal ha funcionado mejor? ¿Por qué creéis que fue así?</pregunta>
-
-    <pregunta id="errores_principales" obligatoria="true" permite_na="true">¿Qué errores principales identificáis en vuestras acciones anteriores?</pregunta>
-
-    <pregunta id="bloqueos" obligatoria="true">¿Qué es lo que ha bloqueado el crecimiento en el pasado?</pregunta>
-
-    <pregunta id="no_repetir" obligatoria="false">¿Qué es lo que definitivamente NO queréis repetir?</pregunta>
-
-  </seccion>
-
   <seccion id="1.4" nombre="Accesos Digitales">
 
     <pregunta id="plataformas" obligatoria="true">¿A qué plataformas tenéis acceso? (Meta Business Suite/Ads Manager, Google Ads, TikTok Ads, Google Analytics, Google Tag Manager, Google Search Console, Shopify/WooCommerce Admin, CRM)</pregunta>
 
     <pregunta id="tracking" obligatoria="true">¿Tenéis configurado correctamente el tracking? (pixel, analytics, conversiones...)</pregunta>
-
-    <pregunta id="problemas_web" obligatoria="true" permite_na="true">¿Hay problemas técnicos graves en la web? (velocidad, móvil, errores...)</pregunta>
 
   </seccion>
 
@@ -332,49 +291,6 @@ RAMA E: Ecommerce
     <pregunta id="gtm" obligatoria="true">¿Usas Google Tag Manager?</pregunta>
 
   </seccion>
-
-  <seccion id="4.3" nombre="Email Marketing">
-
-    <pregunta id="plataforma_email" obligatoria="true">¿Plataforma de email marketing? (Klaviyo/Mailchimp/Omnisend/otra)</pregunta>
-
-    <pregunta id="tamano_lista" obligatoria="true">¿Tamaño de tu lista de emails?</pregunta>
-
-    <pregunta id="popup_captacion" obligatoria="true">¿Popup de captación activo? ¿Qué ofreces?</pregunta>
-
-    <pregunta id="flow_bienvenida" obligatoria="true">¿Flow de bienvenida automatizado? ¿Cuántos emails?</pregunta>
-
-    <pregunta id="flow_carrito" obligatoria="true">¿Flow de carrito abandonado? ¿Cuántos emails? ¿Tasa de recuperación?</pregunta>
-
-    <pregunta id="flow_postcompra" obligatoria="true">¿Flow post-compra? ¿Incluye pedir review?</pregunta>
-
-    <pregunta id="flow_recompra" obligatoria="true">¿Flow de recompra/winback?</pregunta>
-
-    <pregunta id="campanias_regulares" obligatoria="true">¿Envías campañas regulares? ¿Con qué frecuencia?</pregunta>
-
-    <pregunta id="segmentacion" obligatoria="true">¿Segmentas tu lista? ¿Cómo?</pregunta>
-
-  </seccion>
-
-  <seccion id="4.4" nombre="Operativa y Fulfillment">
-
-    <pregunta id="donde_stock" obligatoria="true">¿Dónde tienes el stock? (propio/3PL/dropshipping/mixto)</pregunta>
-
-    <pregunta id="tiempo_envio" obligatoria="true">¿Tiempo de envío promedio?</pregunta>
-
-    <pregunta id="transportistas" obligatoria="true">¿Qué transportistas usas?</pregunta>
-
-    <pregunta id="envio_internacional" obligatoria="true">¿Haces envío internacional? ¿A qué países?</pregunta>
-
-    <pregunta id="capacidad_escalar" obligatoria="true">Si mañana llegan 100 pedidos extra, ¿podrías gestionarlos?</pregunta>
-
-    <pregunta id="proceso_devolucion" obligatoria="true">¿Cómo es tu proceso de devolución?</pregunta>
-
-    <pregunta id="atencion_cliente" obligatoria="true">¿Cómo gestionas atención al cliente? (email/chat/WhatsApp/teléfono)</pregunta>
-
-    <pregunta id="tiempo_respuesta" obligatoria="true">¿Tiempo de respuesta habitual?</pregunta>
-
-  </seccion>
-
   <seccion id="4.5" nombre="Assets Creativos">
 
     <pregunta id="fotos_producto" obligatoria="true">¿Calidad de fotos de producto? (profesionales/caseras/mixto)</pregunta>
@@ -433,7 +349,6 @@ RAMA E: Ecommerce
 
     
 
-    Después de "problemas_web" (última del Bloque 1):
 
     → Pasa DIRECTAMENTE a "que_vendes" (primera del Bloque 2)
 
@@ -485,7 +400,6 @@ SI la pregunta que vas a hacer es la misma que acabas de hacer:
 
 LISTA DE VERIFICACIÓN DE TRANSICIONES CRÍTICAS:
 
-- Después de "problemas_web" → siguiente es "que_vendes" (Bloque 2)
 
 - Después de "palabras_no_usa" → siguiente es "coste_producto" (Bloque 3)
 
@@ -507,7 +421,6 @@ LISTA DE VERIFICACIÓN DE TRANSICIONES CRÍTICAS:
 
 → CAUSA: No detectar que terminó el bloque
 
-→ SOLUCIÓN: Al responder "problemas_web", el siguiente es "que_vendes" (nuevo bloque)
 
 ❌ ERROR: Saltar secciones o preguntas
 
@@ -517,7 +430,6 @@ LISTA DE VERIFICACIÓN DE TRANSICIONES CRÍTICAS:
 
 ✅ COMPORTAMIENTO CORRECTO:
 
-Usuario responde "problemas_web" (última del Bloque 1)
 
 → Reconoces: "Entendido, [resumen breve]"
 
@@ -525,7 +437,6 @@ Usuario responde "problemas_web" (última del Bloque 1)
 
 → Haces pregunta "que_vendes" (primera del Bloque 2)
 
-→ JSON muestra: ultima_pregunta_hecha="problemas_web", siguiente_pregunta_id="que_vendes", bloque_actual="2"
 
 </errores_comunes>
 

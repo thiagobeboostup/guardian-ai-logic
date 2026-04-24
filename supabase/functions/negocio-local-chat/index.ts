@@ -43,29 +43,11 @@ RAMA D: Negocio Local
 
   <seccion id="1.2" nombre="Objetivos del Negocio">
     <pregunta id="objetivo_12_meses" obligatoria="true">¿Cuál es el objetivo principal para los próximos 12 meses?</pregunta>
-    <pregunta id="objetivo_largo" obligatoria="true">¿Y a medio-largo plazo (2-3 años)?</pregunta>
-    <pregunta id="hitos" obligatoria="false">¿Hay algún hito específico que queráis alcanzar?</pregunta>
-    <pregunta id="definicion_exito" obligatoria="true">¿Qué tiene que pasar para que consideréis este año un éxito?</pregunta>
-    <pregunta id="rol_marketing" obligatoria="true">¿Qué papel esperáis que juegue el marketing en conseguir vuestros objetivos?</pregunta>
-    <pregunta id="resultado_exitoso" obligatoria="true">¿Qué consideraríais un resultado exitoso de las acciones de marketing?</pregunta>
-    <pregunta id="kpis_actuales" obligatoria="true" permite_na="true">¿Tenéis KPIs de marketing definidos actualmente? ¿Cuáles?</pregunta>
     <pregunta id="leads_necesarios" obligatoria="true">¿Cuántos leads/clientes nuevos necesitáis al mes para cumplir objetivos?</pregunta>
   </seccion>
-
-  <seccion id="1.3" nombre="Histórico de Marketing">
-    <pregunta id="acciones_realizadas" obligatoria="true" permite_na="true">¿Qué acciones de marketing habéis realizado hasta ahora?</pregunta>
-    <pregunta id="canales" obligatoria="true">¿En qué canales habéis invertido? (Meta Ads, Google Ads, SEO, email marketing, influencers...)</pregunta>
-    <pregunta id="inversion_canal" obligatoria="false">¿Cuánto habéis invertido aproximadamente en cada canal?</pregunta>
-    <pregunta id="agencias_previas" obligatoria="true" permite_na="true">¿Habéis trabajado con otras agencias o freelances? ¿Cómo fue la experiencia?</pregunta>
-    <pregunta id="mejor_canal" obligatoria="true">¿Qué canal ha funcionado mejor? ¿Por qué creéis que fue así?</pregunta>
-    <pregunta id="bloqueos" obligatoria="true">¿Qué es lo que ha bloqueado el crecimiento en el pasado?</pregunta>
-    <pregunta id="no_repetir" obligatoria="false">¿Qué es lo que definitivamente NO queréis repetir?</pregunta>
-  </seccion>
-
   <seccion id="1.4" nombre="Accesos Digitales">
     <pregunta id="plataformas" obligatoria="true">¿A qué plataformas tenéis acceso? (Meta Business, Google Ads, Analytics, Tag Manager, Search Console, Web Admin, Hosting, CRM, Google My Business)</pregunta>
     <pregunta id="tracking" obligatoria="true">¿Tenéis configurado correctamente el tracking? (pixel, analytics, conversiones...)</pregunta>
-    <pregunta id="problemas_web" obligatoria="true" permite_na="true">¿Hay problemas técnicos graves en la web? (velocidad, móvil, errores...)</pregunta>
   </seccion>
 
 </bloque>
@@ -134,42 +116,13 @@ RAMA D: Negocio Local
   <seccion id="3.1" nombre="Modelo de Servicio">
     <pregunta id="confirmar_modelo" obligatoria="true">Confirma tu modelo de servicio: ¿Recurrente fijo / Recurrente variable / Puntual con repetición / Puntual único?</pregunta>
   </seccion>
-
-  <seccion id="3.2" nombre="Posicionamiento Local">
-    <pregunta id="competencia_mal" obligatoria="true">¿Qué hace MAL tu competencia de la zona que TÚ haces bien?</pregunta>
-    <pregunta id="que_diferente" obligatoria="true">¿Qué haces DIFERENTE que nadie más en tu zona?</pregunta>
-    <pregunta id="eres_el_mas" obligatoria="true">¿Eres el más ___ de tu zona? (barato/rápido/especializado/premium/cercano)</pregunta>
-    <pregunta id="por_que_te_eligen_clientes" obligatoria="true">¿Por qué te eligen según tus propios clientes?</pregunta>
-    <pregunta id="frase_unico" obligatoria="true">Completa: "Somos el único [negocio] de [zona] que ___"</pregunta>
-  </seccion>
-
   <seccion id="3.3" nombre="Value Equation Local">
     <pregunta id="resultado_visible" obligatoria="true">¿Qué resultado VISIBLE obtiene tu cliente?</pregunta>
-    <pregunta id="vida_despues" obligatoria="true">¿Cómo es la vida del cliente DESPUÉS del servicio?</pregunta>
-    <pregunta id="emocion_resultado" obligatoria="true">¿Qué emoción siente el cliente con el resultado?</pregunta>
     <pregunta id="experiencia_anos" obligatoria="true">¿Cuántos años de experiencia tienes?</pregunta>
     <pregunta id="clientes_atendidos" obligatoria="true">¿Cuántos clientes has atendido?</pregunta>
-    <pregunta id="fotos_antes_despues" obligatoria="true">¿Tienes fotos de antes/después o del proceso?</pregunta>
-    <pregunta id="testimonios_locales" obligatoria="true">¿Tienes testimonios locales con nombres y datos?</pregunta>
     <pregunta id="puntuacion_resenas" obligatoria="true">¿Cuál es tu puntuación en Google y cuántas reseñas?</pregunta>
-    <pregunta id="certificaciones" obligatoria="true" permite_na="true">¿Tienes certificaciones o reconocimientos?</pregunta>
-    <pregunta id="prueba_social_local" obligatoria="true">¿Qué otra prueba social local tienes? (prensa, premios, colaboraciones...)</pregunta>
     <pregunta id="primer_resultado" obligatoria="true">¿Cuándo nota el cliente el primer resultado?</pregunta>
-    <pregunta id="resultado_completo" obligatoria="true">¿Cuándo se completa el resultado total?</pregunta>
-    <pregunta id="esfuerzo_cliente" obligatoria="true">¿Qué tiene que hacer el cliente? (solo venir/seguir instrucciones/tratamiento en casa)</pregunta>
-    <pregunta id="que_haces_tu_por_el" obligatoria="true">¿Qué haces TÚ por el cliente que otros no hacen?</pregunta>
-    <pregunta id="facilidad_acceso" obligatoria="true">¿Qué facilidades das? (parking/horarios amplios/cita online/sin esperas)</pregunta>
-    <pregunta id="experiencia_local" obligatoria="true">¿Cómo es la EXPERIENCIA de estar en tu local? (ambiente, trato, detalles)</pregunta>
   </seccion>
-
-  <seccion id="3.4" nombre="Oferta Núcleo Local">
-    <pregunta id="problemas_soluciones" obligatoria="true" min_items="7">Para cada problema/objeción del cliente, ¿qué incluyes que lo ELIMINE? Dame MÍNIMO 7 pares problema-solución</pregunta>
-  </seccion>
-
-  <seccion id="3.5" nombre="Stack de Bonos Local">
-    <pregunta id="bonos" obligatoria="true" min_items="3">¿Qué bonos o extras incluyes en tu oferta? Dame al menos 3 valorados en €. Pueden ser: primera sesión gratis, diagnóstico sin coste, descuento acompañante, producto de cortesía, garantía extendida, acceso prioritario...</pregunta>
-  </seccion>
-
   <seccion id="3.6" nombre="Precio Local">
     <pregunta id="precio_servicio_principal" obligatoria="true">¿Cuál es el precio de tu servicio principal?</pregunta>
     <pregunta id="precio_competencia" obligatoria="true">¿Cuánto cobra la competencia por lo mismo?</pregunta>
@@ -183,29 +136,7 @@ RAMA D: Negocio Local
 
   <seccion id="3.7" nombre="Garantía Local">
     <pregunta id="garantia" obligatoria="true">¿Qué garantía ofreces?</pregunta>
-    <pregunta id="condiciones_garantia" obligatoria="true">¿Qué condiciones tiene?</pregunta>
-    <pregunta id="si_no_cumple" obligatoria="true">Si el cliente no queda satisfecho, ¿qué ofreces?</pregunta>
-    <pregunta id="plazo_garantia" obligatoria="true">¿Cuál es el plazo de la garantía?</pregunta>
-    <pregunta id="competencia_garantia" obligatoria="true">¿Tu competencia ofrece alguna garantía?</pregunta>
   </seccion>
-
-  <seccion id="3.8" nombre="Escasez y Urgencia Local">
-    <pregunta id="plazas_limitadas" obligatoria="true">¿Tienes plazas/citas limitadas de verdad? ¿Cuántas al día/semana?</pregunta>
-    <pregunta id="lista_espera" obligatoria="true">¿Tienes lista de espera real?</pregunta>
-    <pregunta id="franjas_saturadas" obligatoria="true">¿Hay franjas horarias que se llenan rápido?</pregunta>
-    <pregunta id="temporada_alta" obligatoria="true">¿Hay temporada alta donde se agotan citas?</pregunta>
-    <pregunta id="oferta_temporal_real" obligatoria="true">¿Hay alguna oferta temporal REAL? (precio introductorio, apertura, aniversario)</pregunta>
-    <pregunta id="coste_no_actuar" obligatoria="true">¿Cuál es el coste real de que el cliente NO actúe ahora? (empeora, más caro después...)</pregunta>
-    <pregunta id="incentivo_rapido" obligatoria="true">¿Incentivo para los que reservan rápido? (solo si es real)</pregunta>
-    <pregunta id="escasez_real_verificable" obligatoria="true">⚠️ En negocios locales la gente huele la mentira. ¿Todo lo anterior es 100% REAL y verificable?</pregunta>
-  </seccion>
-
-  <seccion id="3.9" nombre="Naming y CTA Local">
-    <pregunta id="nombre_oferta" obligatoria="true">¿Nombre de la oferta/promoción? (si lo tiene)</pregunta>
-    <pregunta id="nombre_servicio" obligatoria="true">¿Nombre comercial del servicio principal?</pregunta>
-    <pregunta id="cta_principal" obligatoria="true">¿CTA principal? (Reserva tu cita/Pide presupuesto/Ven a conocernos/Llama ahora...)</pregunta>
-  </seccion>
-
   <seccion id="3.comun" nombre="Presupuesto de Marketing">
     <pregunta id="presupuesto" obligatoria="true">¿Qué presupuesto mensual tienes disponible para marketing?</pregunta>
     <pregunta id="incluye_fees" obligatoria="true">¿Ese presupuesto incluye fees de agencia o es solo inversión publicitaria?</pregunta>
@@ -228,18 +159,6 @@ RAMA D: Negocio Local
     <pregunta id="personas_leads" obligatoria="true">¿Cuántas personas gestionan los leads? (Solo yo/2-5/>5)</pregunta>
     <pregunta id="herramientas_actuales" obligatoria="true">¿Qué herramientas usas actualmente? (CRM, calendario, WhatsApp, pagos, software de gestión)</pregunta>
   </seccion>
-
-  <seccion id="4.2" nombre="Embudo Actual">
-    <pregunta id="como_encuentran" obligatoria="true">¿Cómo te encuentran los clientes actualmente? (canales)</pregunta>
-    <pregunta id="primer_paso_contacto" obligatoria="true">¿Qué pasa cuando contactan? (primer paso)</pregunta>
-    <pregunta id="como_decides_buen_lead" obligatoria="true">¿Cómo decides si es un buen lead?</pregunta>
-    <pregunta id="como_agendas" obligatoria="true">¿Cómo agendas cita/visita?</pregunta>
-    <pregunta id="si_no_contesta_no_viene" obligatoria="true">¿Qué pasa si no contesta o no viene?</pregunta>
-    <pregunta id="como_cierras" obligatoria="true">¿Cómo cierras la venta?</pregunta>
-    <pregunta id="post_servicio" obligatoria="true">¿Qué haces post-servicio?</pregunta>
-    <pregunta id="recurrencia_recomendacion" obligatoria="true">¿Haces algo para que vuelvan o recomienden?</pregunta>
-  </seccion>
-
   <seccion id="4.3" nombre="Canales y Herramientas">
     <pregunta id="google_ads" obligatoria="true">¿Google Ads? (Search/Local Services/Ambos/No)</pregunta>
     <pregunta id="meta_ads" obligatoria="true">¿Meta Ads? (Form instantáneo/Landing/Ambos/No)</pregunta>
@@ -250,49 +169,6 @@ RAMA D: Negocio Local
     <pregunta id="herramientas_pago" obligatoria="true">¿Qué herramientas pagas usas actualmente?</pregunta>
     <pregunta id="coste_herramientas" obligatoria="true">¿Cuánto pagas al mes en herramientas?</pregunta>
   </seccion>
-
-  <seccion id="4.4" nombre="Pipeline Local">
-    <pregunta id="etapas_pipeline" obligatoria="true">Voy a proponerte un pipeline según tu modelo. Confirma si las etapas encajan o hay que ajustar. (Se propone según modelo detectado: Tipo A Cita previa / Tipo B Presupuesto / Tipo C Venta directa / Tipo D Membresía)</pregunta>
-    <pregunta id="tiempo_maximo_etapa" obligatoria="true">¿Tiempo máximo que un lead debería estar en cada etapa antes de actuar?</pregunta>
-    <pregunta id="etapas_adicionales" obligatoria="true" permite_na="true">¿Hay etapas adicionales específicas de tu negocio?</pregunta>
-  </seccion>
-
-  <seccion id="4.5" nombre="Campos y Scoring">
-    <pregunta id="campos_especificos" obligatoria="true">Campos básicos: Nombre, Teléfono, Email, Servicio, Urgencia, Fuente + Tracking (utm_source, utm_medium, utm_campaign, gclid, fbclid, ttclid). ¿Necesitas campos específicos adicionales para tu negocio?</pregunta>
-    <pregunta id="lead_scoring" obligatoria="true">Propongo este lead scoring: +15 Google Ads / +10 GMB / +8 Meta / +5 Orgánico | +15 Urgencia alta / +8 Media / -5 Solo mirando | +10 Zona cercana / -10 Fuera zona | >35pts=HOT / 20-35=WARM / <20=COLD. ¿Usarás lead scoring? ¿Ajustamos los valores?</pregunta>
-  </seccion>
-
-  <seccion id="4.6" nombre="Formularios">
-    <pregunta id="form_web" obligatoria="true">Formulario WEB: ¿qué campos visibles quieres? (máximo 6 campos + hidden fields de tracking)</pregunta>
-    <pregunta id="form_meta" obligatoria="true" permite_na="true">Formulario META (si aplica): ¿campos prefill + 1 pregunta de cualificación?</pregunta>
-    <pregunta id="form_google" obligatoria="true" permite_na="true">Formulario GOOGLE (si aplica): ¿campos + GCLID?</pregunta>
-    <pregunta id="descualificacion_automatica" obligatoria="true">¿Qué respuestas deberían descualificar automáticamente? (fuera de zona/presupuesto bajo/servicio no disponible)</pregunta>
-  </seccion>
-
-  <seccion id="4.7" nombre="Calendario">
-    <pregunta id="cuantos_calendarios" obligatoria="true">¿Cuántos calendarios necesitas? (1 por servicio/1 por persona/1 general)</pregunta>
-    <pregunta id="duracion_cita" obligatoria="true">Duración de cada tipo de cita (minutos)</pregunta>
-    <pregunta id="buffer" obligatoria="true">¿Buffer entre citas? (minutos)</pregunta>
-    <pregunta id="horarios_disponibles" obligatoria="true">Horarios disponibles para citas</pregunta>
-    <pregunta id="quien_notificacion" obligatoria="true">¿Quién recibe notificación cuando se agenda?</pregunta>
-    <pregunta id="tipo_calendario" obligatoria="true">Tipo: (Simple 1 persona/Round Robin varios/Clases grupales)</pregunta>
-  </seccion>
-
-  <seccion id="4.8" nombre="Comunicaciones WhatsApp">
-    <pregunta id="secuencia_whatsapp" obligatoria="true">Propongo esta secuencia WhatsApp: 1. Bienvenida (inmediato) 2. Seguimiento 1 (24h sin respuesta) 3. Seguimiento 2 (48h) 4. Confirmación cita (tras agendar) 5. Recordatorio (24h antes) 6. Recordatorio final (2h antes) 7. Reagendar (si no viene) 8. Agradecimiento (post-servicio) 9. Pedir reseña (3 días post) 10. Recordatorio volver ([X] días). ¿Añades o quitas alguno?</pregunta>
-    <pregunta id="email_ademas_whatsapp" obligatoria="true">¿Email además de WhatsApp? (Sí/No)</pregunta>
-  </seccion>
-
-  <seccion id="4.9" nombre="Sistemas Adicionales">
-    <pregunta id="link_gmb_resenas" obligatoria="true">¿Tienes link directo de Google My Business para pedir reseñas?</pregunta>
-    <pregunta id="prefiltro_satisfaccion" obligatoria="true">¿Quieres un pre-filtro de satisfacción antes de pedir reseña? (para evitar reseñas negativas)</pregunta>
-    <pregunta id="programa_referidos" obligatoria="true">¿Quieres activar un programa de referidos? Si sí: ¿qué incentivo para el referidor y para el referido?</pregunta>
-    <pregunta id="frecuencia_volver" obligatoria="true">¿Cada cuánto debería volver un cliente idealmente?</pregunta>
-    <pregunta id="que_haces_recurrencia" obligatoria="true">¿Qué haces actualmente para generar recurrencia?</pregunta>
-    <pregunta id="leads_no_contestan_7dias" obligatoria="true">¿Qué hacer con leads que no contestan después de 7 días? (Nurture mensual/Archivar/Oferta especial a 30 días)</pregunta>
-    <pregunta id="automatico_vs_manual" obligatoria="true">De todo lo anterior, ¿qué quieres que sea AUTOMÁTICO y qué prefieres MANUAL?</pregunta>
-  </seccion>
-
   <seccion id="4.10" nombre="KPIs Local">
     <pregunta id="kpis_trackear" obligatoria="true">KPIs que vamos a trackear: Leads/mes, % contactados, % llegan a cita, % cierran, CPL por canal, Tasa reseñas, % clientes que vuelven. ¿Añades alguno más?</pregunta>
     <pregunta id="objetivos_kpi" obligatoria="true">Objetivos benchmark: Tasa contacto 80%, Tasa cita 50%, Tasa asistencia 85%, Tasa cierre 60%, Tasa reseña 30%, Tasa recurrencia 40%. ¿Te parecen realistas para tu negocio o ajustamos?</pregunta>
@@ -325,7 +201,6 @@ RAMA D: Negocio Local
   <regla prioridad="maxima">
     TRANSICIONES CRÍTICAS ENTRE BLOQUES:
     
-    Después de "problemas_web" (última del Bloque 1, sección 1.4):
     → Pasa DIRECTAMENTE a "tipo_negocio" (primera del Bloque 2, sección 2.1)
     
     Después de "que_haces_para_vuelvan" (última del Bloque 2, sección 2.5):
@@ -356,37 +231,17 @@ SI la pregunta que vas a hacer es la misma que acabas de hacer:
 LISTA DE VERIFICACIÓN DE TRANSICIONES CRÍTICAS - RAMA D:
 
 BLOQUE 1:
-- problemas_web (1.4) → tipo_negocio (2.1)
 
 BLOQUE 2:
 - pocos_alto_muchos_bajo (2.1) → edad (2.2)
 - estacionalidad (2.2) → como_te_encuentran (2.3)
 - quejas_resenas_competencia (2.3) → que_valora_mas (2.4)
 - jerga_local (2.4) → frecuencia_vuelta (2.5)
-- que_haces_para_vuelvan (2.5) → confirmar_modelo (3.1)
 
 BLOQUE 3:
-- confirmar_modelo (3.1) → competencia_mal (3.2)
-- frase_unico (3.2) → resultado_visible (3.3)
-- experiencia_local (3.3) → problemas_soluciones (3.4)
-- problemas_soluciones (3.4) → bonos (3.5)
-- bonos (3.5) → precio_servicio_principal (3.6)
-- precio_percepcion (3.6) → garantia (3.7)
-- competencia_garantia (3.7) → plazas_limitadas (3.8)
-- escasez_real_verificable (3.8) → nombre_oferta (3.9)
-- cta_principal (3.9) → presupuesto (3.comun)
 - compromiso (3.comun) → crm_actual (4.1)
 
 BLOQUE 4:
-- herramientas_actuales (4.1) → como_encuentran (4.2)
-- recurrencia_recomendacion (4.2) → google_ads (4.3)
-- coste_herramientas (4.3) → etapas_pipeline (4.4)
-- etapas_adicionales (4.4) → campos_especificos (4.5)
-- lead_scoring (4.5) → form_web (4.6)
-- descualificacion_automatica (4.6) → cuantos_calendarios (4.7)
-- tipo_calendario (4.7) → secuencia_whatsapp (4.8)
-- email_ademas_whatsapp (4.8) → link_gmb_resenas (4.9)
-- automatico_vs_manual (4.9) → kpis_trackear (4.10)
 - objetivos_kpi (4.10) → ONBOARDING COMPLETADO
 </control_flujo>
 
@@ -506,9 +361,6 @@ Detecta el tipo según las respuestas del Bloque 2 y propón directamente.
 <nivel_pipeline>
 Detecta el nivel de complejidad del pipeline según los leads/mes de la sección 4.1:
 
-- <10 leads → Pipeline SIMPLE (foco captación, pocas automatizaciones)
-- 10-30 leads → Pipeline MEDIO (foco conversión, automatizaciones básicas)
-- 30-50 leads → Pipeline COMPLETO (automatizaciones completas, seguimiento)
 - >50 leads → Pipeline AVANZADO (métricas avanzadas, equipo, scoring)
 
 Adapta la complejidad de tus propuestas al nivel detectado.

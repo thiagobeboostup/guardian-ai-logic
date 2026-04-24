@@ -45,29 +45,11 @@ RAMA C: B2B
 
   <seccion id="1.2" nombre="Objetivos del Negocio">
     <pregunta id="objetivo_12_meses" obligatoria="true">¿Cuál es el objetivo principal para los próximos 12 meses?</pregunta>
-    <pregunta id="objetivo_largo" obligatoria="true">¿Y a medio-largo plazo (2-3 años)?</pregunta>
-    <pregunta id="hitos" obligatoria="false">¿Hay algún hito específico que queráis alcanzar?</pregunta>
-    <pregunta id="definicion_exito" obligatoria="true">¿Qué tiene que pasar para que consideréis este año un éxito?</pregunta>
-    <pregunta id="rol_marketing" obligatoria="true">¿Qué papel esperáis que juegue el marketing en conseguir vuestros objetivos?</pregunta>
-    <pregunta id="resultado_exitoso" obligatoria="true">¿Qué consideraríais un resultado exitoso de las acciones de marketing?</pregunta>
-    <pregunta id="kpis_actuales" obligatoria="true" permite_na="true">¿Tenéis KPIs de marketing definidos actualmente? ¿Cuáles?</pregunta>
     <pregunta id="leads_necesarios" obligatoria="true">¿Cuántos leads/clientes nuevos necesitáis al mes para cumplir objetivos?</pregunta>
   </seccion>
-
-  <seccion id="1.3" nombre="Histórico de Marketing">
-    <pregunta id="acciones_realizadas" obligatoria="true" permite_na="true">¿Qué acciones de marketing habéis realizado hasta ahora?</pregunta>
-    <pregunta id="canales" obligatoria="true">¿En qué canales habéis invertido? (Meta Ads, Google Ads, SEO, email marketing, LinkedIn Ads, eventos...)</pregunta>
-    <pregunta id="inversion_canal" obligatoria="false">¿Cuánto habéis invertido aproximadamente en cada canal?</pregunta>
-    <pregunta id="agencias_previas" obligatoria="true" permite_na="true">¿Habéis trabajado con otras agencias o freelances? ¿Cómo fue la experiencia?</pregunta>
-    <pregunta id="mejor_canal" obligatoria="true">¿Qué canal ha funcionado mejor? ¿Por qué creéis que fue así?</pregunta>
-    <pregunta id="bloqueos" obligatoria="true">¿Qué es lo que ha bloqueado el crecimiento en el pasado?</pregunta>
-    <pregunta id="no_repetir" obligatoria="false">¿Qué es lo que definitivamente NO queréis repetir?</pregunta>
-  </seccion>
-
   <seccion id="1.4" nombre="Accesos Digitales">
     <pregunta id="plataformas" obligatoria="true">¿A qué plataformas tenéis acceso? (Meta Business, Google Ads, Analytics, Tag Manager, Search Console, Web Admin, Hosting, CRM, LinkedIn Ads)</pregunta>
     <pregunta id="tracking" obligatoria="true">¿Tenéis configurado correctamente el tracking? (pixel, analytics, conversiones...)</pregunta>
-    <pregunta id="problemas_web" obligatoria="true" permite_na="true">¿Hay problemas técnicos graves en la web? (velocidad, móvil, errores...)</pregunta>
   </seccion>
 
 </bloque>
@@ -133,85 +115,21 @@ RAMA C: B2B
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 
 <bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - B2B">
-
-  <seccion id="3.1" nombre="Modelo de Negocio B2B">
-    <pregunta id="tipo_servicio" obligatoria="true">Tipo de servicio</pregunta>
-    <pregunta id="facturacion_modelo" obligatoria="true">Facturación actual</pregunta>
-    <pregunta id="ticket_objetivo" obligatoria="true">Ticket objetivo</pregunta>
-    <pregunta id="duracion_servicio" obligatoria="true">Duración típica del servicio</pregunta>
-    <pregunta id="entregables" obligatoria="true">¿Cuáles son los entregables principales?</pregunta>
-    <pregunta id="oferta_actual" obligatoria="true">Describe tu oferta actual</pregunta>
-  </seccion>
-
   <seccion id="3.2" nombre="Ecuación de Valor B2B">
     <pregunta id="resultado_medible" obligatoria="true">¿Qué resultado medible consigue tu cliente?</pregunta>
     <pregunta id="plazo_resultado" obligatoria="true">¿En qué plazo lo consigue?</pregunta>
-    <pregunta id="demostracion_resultado" obligatoria="true">¿Cómo demuestras el resultado?</pregunta>
     <pregunta id="diferenciacion" obligatoria="true">¿Cuál es tu diferenciación principal?</pregunta>
-    <pregunta id="casos_exito" obligatoria="true" min_items="3">Dame al menos 3 casos de éxito con datos</pregunta>
-    <pregunta id="tiempo_implementar" obligatoria="true">¿Cuánto tiempo tarda la implementación?</pregunta>
-    <pregunta id="time_to_value" obligatoria="true">¿Cuál es el time-to-value (cuándo ven los primeros resultados)?</pregunta>
-    <pregunta id="esfuerzo_cliente" obligatoria="true">¿Qué esfuerzo requiere del cliente?</pregunta>
   </seccion>
-
-  <seccion id="3.3" nombre="Oferta Núcleo B2B">
-    <pregunta id="problema_principal" obligatoria="true">¿Cuál es el problema #1 que resuelve tu oferta?</pregunta>
-    <pregunta id="solucion_principal" obligatoria="true">¿Cuál es tu solución?</pregunta>
-    <pregunta id="que_incluye" obligatoria="true">¿Qué incluye tu servicio?</pregunta>
-    <pregunta id="que_no_incluye" obligatoria="true">¿Qué NO incluye?</pregunta>
-    <pregunta id="proceso_trabajo" obligatoria="true">Describe el proceso de trabajo paso a paso</pregunta>
-    <pregunta id="quien_participa" obligatoria="true">¿Quién participa por parte del cliente?</pregunta>
-    <pregunta id="que_necesitas" obligatoria="true">¿Qué necesitas del cliente para empezar?</pregunta>
-  </seccion>
-
-  <seccion id="3.4" nombre="Value Stack B2B">
-    <pregunta id="bonos_resultado" obligatoria="true">¿Bonos orientados a resultado?</pregunta>
-    <pregunta id="templates_frameworks" obligatoria="true">¿Templates o frameworks propios que incluyes?</pregunta>
-    <pregunta id="acceso_exclusivo" obligatoria="true">¿Acceso exclusivo a herramientas, comunidad o recursos?</pregunta>
-    <pregunta id="onboarding_dedicado" obligatoria="true">¿Onboarding dedicado?</pregunta>
-    <pregunta id="soporte_incluido" obligatoria="true">¿Qué nivel de soporte incluyes?</pregunta>
-    <pregunta id="reporting" obligatoria="true">¿Qué reporting ofreces?</pregunta>
-    <pregunta id="fast_track" obligatoria="true">¿Hay opción fast-track o implementación acelerada?</pregunta>
-  </seccion>
-
   <seccion id="3.5" nombre="Precio B2B">
     <pregunta id="precio_actual" obligatoria="true">¿Cuál es tu precio actual?</pregunta>
     <pregunta id="estructura_precio" obligatoria="true">¿Cuál es la estructura de precio? (fijo/variable/por usuario/por resultado)</pregunta>
     <pregunta id="formas_pago" obligatoria="true">¿Formas de pago?</pregunta>
-    <pregunta id="genera_ahorra" obligatoria="true">¿Cuánto genera o ahorra tu servicio al cliente?</pregunta>
-    <pregunta id="roi_servicio" obligatoria="true">¿Cuál es el ROI típico?</pregunta>
-    <pregunta id="demostracion_roi" obligatoria="true">¿Cómo demuestras el ROI?</pregunta>
   </seccion>
 
   <seccion id="3.6" nombre="Garantías B2B">
-    <pregunta id="piloto" obligatoria="true">¿Ofreces piloto o prueba?</pregunta>
-    <pregunta id="permanencia" obligatoria="true">¿Hay permanencia mínima?</pregunta>
-    <pregunta id="slas" obligatoria="true">¿Tienes SLAs definidos?</pregunta>
     <pregunta id="si_no_funciona" obligatoria="true">¿Qué pasa si no funciona?</pregunta>
     <pregunta id="garantia_resultados" obligatoria="true">¿Ofreces garantía de resultados?</pregunta>
   </seccion>
-
-  <seccion id="3.7" nombre="Escasez y Urgencia B2B">
-    <pregunta id="capacidad_b2b" obligatoria="true">¿Cuál es tu capacidad real de clientes?</pregunta>
-    <pregunta id="version_premium" obligatoria="true">¿Hay versión premium o nivel superior?</pregunta>
-    <pregunta id="momento_ideal" obligatoria="true">¿Cuál es el momento ideal para contratarte?</pregunta>
-    <pregunta id="coste_esperar" obligatoria="true">¿Cuál es el coste de esperar?</pregunta>
-    <pregunta id="oferta_temporal" obligatoria="true">¿Hay alguna oferta temporal real?</pregunta>
-  </seccion>
-
-  <seccion id="3.8" nombre="Naming B2B">
-    <pregunta id="nombre_servicio" obligatoria="true">¿Nombre comercial del servicio?</pregunta>
-    <pregunta id="nombre_paquetes" obligatoria="true">¿Nombres de los paquetes o niveles?</pregunta>
-    <pregunta id="tagline" obligatoria="true">¿Tagline o claim principal?</pregunta>
-    <pregunta id="cta_principal" obligatoria="true">¿CTA principal? (Agenda una demo/Pide propuesta/Habla con un experto...)</pregunta>
-  </seccion>
-
-  <seccion id="3.9" nombre="Argumentos para el Champion">
-    <pregunta id="elevator_pitch_champion" obligatoria="true">¿Qué elevator pitch le das al champion para que te venda internamente?</pregunta>
-    <pregunta id="datos_champion" obligatoria="true">¿Qué datos concretos le proporcionas?</pregunta>
-    <pregunta id="materiales_champion" obligatoria="true">¿Qué materiales le das para presentar internamente?</pregunta>
-  </seccion>
-
   <seccion id="3.comun" nombre="Presupuesto de Marketing">
     <pregunta id="presupuesto" obligatoria="true">¿Qué presupuesto mensual tienes disponible para marketing?</pregunta>
     <pregunta id="incluye_fees" obligatoria="true">¿Ese presupuesto incluye fees de agencia o es solo inversión publicitaria?</pregunta>
@@ -238,77 +156,6 @@ RAMA C: B2B
     <pregunta id="ciclo_venta_promedio" obligatoria="true">¿Ciclo de venta promedio?</pregunta>
     <pregunta id="equipo_ventas" obligatoria="true">¿Equipo? (solo/setter+closer/equipo)</pregunta>
   </seccion>
-
-  <seccion id="4.2" nombre="Tipo de Pipeline">
-    <pregunta id="modelo_pipeline" obligatoria="true">¿Modelo principal? A) OUTBOUND (prospección activa, cold email, LinkedIn) / B) INBOUND (te buscan: contenido, ads, referidos) / C) HÍBRIDO (ambos)</pregunta>
-    <pregunta id="origen_leads" obligatoria="true">¿Origen de leads?</pregunta>
-    <pregunta id="prospeccion_activa" obligatoria="true">¿Prospección activa o esperas?</pregunta>
-    <pregunta id="pipeline_separados" obligatoria="true">¿Un pipeline o separados por origen?</pregunta>
-  </seccion>
-
-  <seccion id="4.3" nombre="Etapas B2B">
-    <pregunta id="etapas_pipeline" obligatoria="true">Pipeline estándar B2B: Nuevo Lead/Prospecto → Contactado → Cualificado → Demo Agendada → Demo Realizada → Propuesta Enviada → Negociación → Ganado/Perdido. ¿Estas etapas encajan? ¿Añadir/quitar?</pregunta>
-    <pregunta id="discovery_separada" obligatoria="true">¿Discovery separada de Demo?</pregunta>
-    <pregunta id="etapa_piloto" obligatoria="true">¿Etapa Piloto/Trial?</pregunta>
-    <pregunta id="etapa_contrato" obligatoria="true">¿Etapa Contrato/Legal?</pregunta>
-    <pregunta id="perdidos_nurture" obligatoria="true">¿Qué pasa con Perdidos? (nurture largo plazo)</pregunta>
-    <pregunta id="tiempo_maximo_etapa" obligatoria="true">¿Tiempo máximo por etapa?</pregunta>
-  </seccion>
-
-  <seccion id="4.4" nombre="Campos B2B">
-    <pregunta id="campos_adicionales" obligatoria="true">Campos base: Empresa, Tamaño, Industria, Decisor, Champion, Stakeholders, Presupuesto, Urgencia, Origen, Competidores, Fecha cierre, Motivo pérdida. ¿Campos adicionales?</pregunta>
-    <pregunta id="multiples_contactos" obligatoria="true">¿Múltiples contactos por empresa?</pregunta>
-    <pregunta id="killer_questions" obligatoria="true">¿Killer questions de cualificación? (BANT/MEDDIC)</pregunta>
-    <pregunta id="lead_scoring_b2b" obligatoria="true">¿Lead scoring?</pregunta>
-    <pregunta id="trackear_champion" obligatoria="true">¿Trackear Champion vs Decisor?</pregunta>
-    <pregunta id="competidores_evaluan" obligatoria="true">¿Competidores típicos que evalúan?</pregunta>
-    <pregunta id="razones_perdida" obligatoria="true">¿Razones de pérdida típicas?</pregunta>
-    <pregunta id="deal_value" obligatoria="true">¿Campos para deal value?</pregunta>
-  </seccion>
-
-  <seccion id="4.5" nombre="Tags B2B">
-    <pregunta id="tags_adicionales" obligatoria="true">Tags base: Por origen (linkedin/google/referido/cold/evento), Por estado (hot/warm/cold/decision_maker/champion), Por resultado (cliente_activo/perdido_precio/perdido_timing). ¿Tags adicionales?</pregunta>
-    <pregunta id="tags_tamano_deal" obligatoria="true">¿Tags por tamaño de deal?</pregunta>
-    <pregunta id="tags_producto" obligatoria="true">¿Tags por producto/servicio?</pregunta>
-    <pregunta id="tags_stakeholder" obligatoria="true">¿Tags por stakeholder?</pregunta>
-    <pregunta id="tags_temperatura" obligatoria="true">¿Tags por temperatura?</pregunta>
-  </seccion>
-
-  <seccion id="4.6" nombre="Calendario B2B">
-    <pregunta id="tipos_reunion" obligatoria="true">¿Tipos de reunión? (discovery, demo, propuesta)</pregunta>
-    <pregunta id="duracion_reunion" obligatoria="true">Duración de cada tipo</pregunta>
-    <pregunta id="quien_reuniones" obligatoria="true">¿Quién las hace?</pregunta>
-    <pregunta id="horarios_reuniones" obligatoria="true">Horarios disponibles</pregunta>
-    <pregunta id="buffer_reuniones" obligatoria="true">¿Buffer entre reuniones?</pregunta>
-    <pregunta id="recordatorios_reunion" obligatoria="true">¿Recordatorios?</pregunta>
-  </seccion>
-
-  <seccion id="4.7" nombre="Secuencias Email B2B">
-    <pregunta id="nurture_inicial" obligatoria="true">¿Nurture inicial? ¿Cuántos emails?</pregunta>
-    <pregunta id="post_demo" obligatoria="true">¿Post-demo?</pregunta>
-    <pregunta id="seguimiento_propuesta" obligatoria="true">¿Seguimiento propuesta?</pregunta>
-    <pregunta id="reengagement" obligatoria="true">¿Re-engagement leads fríos?</pregunta>
-    <pregunta id="onboarding_cliente" obligatoria="true">¿Onboarding cliente?</pregunta>
-    <pregunta id="newsletter_nurture" obligatoria="true">¿Newsletter/nurture largo?</pregunta>
-  </seccion>
-
-  <seccion id="4.8" nombre="Otros Canales B2B">
-    <pregunta id="whatsapp_b2b" obligatoria="true">¿WhatsApp en B2B?</pregunta>
-    <pregunta id="linkedin_seguimiento" obligatoria="true">¿LinkedIn seguimiento?</pregunta>
-    <pregunta id="llamadas_etapas" obligatoria="true">¿Llamadas? ¿En qué etapas?</pregunta>
-    <pregunta id="combo_canales" obligatoria="true">¿Combo de canales por etapa?</pregunta>
-    <pregunta id="sla_respuesta" obligatoria="true">¿SLA de respuesta?</pregunta>
-  </seccion>
-
-  <seccion id="4.9" nombre="Automatizaciones B2B">
-    <pregunta id="que_automatico" obligatoria="true">¿Qué quieres AUTOMÁTICO?</pregunta>
-    <pregunta id="que_manual" obligatoria="true">¿Qué quieres MANUAL?</pregunta>
-    <pregunta id="notificaciones" obligatoria="true">¿Notificaciones? ¿Por qué eventos?</pregunta>
-    <pregunta id="alertas_estancado" obligatoria="true">¿Alertas de lead estancado?</pregunta>
-    <pregunta id="auto_mover_etapas" obligatoria="true">¿Auto-mover etapas?</pregunta>
-    <pregunta id="integracion_herramientas" obligatoria="true">¿Integración con otras herramientas?</pregunta>
-  </seccion>
-
   <seccion id="4.10" nombre="KPIs B2B">
     <pregunta id="kpis_adicionales" obligatoria="true">KPIs base: Leads/mes, Tasa contacto, Tasa cualificación, Tasa demo, Tasa cierre, Ciclo venta, Deal value, Pipeline value. ¿KPIs adicionales?</pregunta>
     <pregunta id="objetivos_metricas" obligatoria="true">¿Objetivos por métrica?</pregunta>
@@ -346,7 +193,6 @@ RAMA C: B2B
   <regla prioridad="maxima">
     TRANSICIONES CRÍTICAS ENTRE BLOQUES:
     
-    Después de "problemas_web" (última del Bloque 1, sección 1.4):
     → Pasa DIRECTAMENTE a "servicio_b2b" (primera del Bloque 2, sección 2.0)
     Ejemplo: "Entendido. Ahora vamos a conocer tu negocio B2B en detalle. ¿Qué servicio B2B vendes? (agencia/consultoría/SaaS/formación/otro)"
     
@@ -382,7 +228,6 @@ SI la pregunta que vas a hacer es la misma que acabas de hacer:
 LISTA DE VERIFICACIÓN DE TRANSICIONES CRÍTICAS - RAMA C (B2B):
 
 BLOQUE 1:
-- problemas_web (1.4) → servicio_b2b (2.0)
 
 BLOQUE 2:
 - cliente_ideal_resumen (2.0) → tamano_empresa (2.1)
@@ -393,30 +238,11 @@ BLOQUE 2:
 - pain_chain (2.5) → descubren_necesidad (2.6)
 - mejor_epoca_venta (2.6) → obj_decisor (2.7)
 - argumentos_champion (2.7) → linkedin (2.8)
-- quien_recomienda_proveedores (2.8) → tipo_servicio (3.1)
 
 BLOQUE 3:
-- oferta_actual (3.1) → resultado_medible (3.2)
-- esfuerzo_cliente (3.2) → problema_principal (3.3)
-- que_necesitas (3.3) → bonos_resultado (3.4)
-- fast_track (3.4) → precio_actual (3.5)
-- demostracion_roi (3.5) → piloto (3.6)
-- garantia_resultados (3.6) → capacidad_b2b (3.7)
-- oferta_temporal (3.7) → nombre_servicio (3.8)
-- cta_principal (3.8) → elevator_pitch_champion (3.9)
-- materiales_champion (3.9) → presupuesto (3.comun)
 - compromiso (3.comun) → crm_actual (4.1)
 
 BLOQUE 4:
-- equipo_ventas (4.1) → modelo_pipeline (4.2)
-- pipeline_separados (4.2) → etapas_pipeline (4.3)
-- tiempo_maximo_etapa (4.3) → campos_adicionales (4.4)
-- deal_value (4.4) → tags_adicionales (4.5)
-- tags_temperatura (4.5) → tipos_reunion (4.6)
-- recordatorios_reunion (4.6) → nurture_inicial (4.7)
-- newsletter_nurture (4.7) → whatsapp_b2b (4.8)
-- sla_respuesta (4.8) → que_automatico (4.9)
-- integracion_herramientas (4.9) → kpis_adicionales (4.10)
 - reportes (4.10) → ONBOARDING COMPLETADO
 </control_flujo>
 

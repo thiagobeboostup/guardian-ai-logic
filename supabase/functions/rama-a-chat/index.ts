@@ -57,29 +57,11 @@ RAMA A: Marca Personal / Infoproductor
 
   <seccion id="1.2" nombre="Objetivos del Negocio">
     <pregunta id="objetivo_12_meses" obligatoria="true">¿Cuál es el objetivo principal para los próximos 12 meses?</pregunta>
-    <pregunta id="objetivo_largo" obligatoria="true">¿Y a medio-largo plazo (2-3 años)?</pregunta>
-    <pregunta id="hitos" obligatoria="false">¿Hay algún hito específico que queráis alcanzar?</pregunta>
-    <pregunta id="definicion_exito" obligatoria="true">¿Qué tiene que pasar para que consideréis este año un éxito?</pregunta>
-    <pregunta id="rol_marketing" obligatoria="true">¿Qué papel esperáis que juegue el marketing en conseguir vuestros objetivos?</pregunta>
-    <pregunta id="resultado_exitoso" obligatoria="true">¿Qué consideraríais un resultado exitoso de las acciones de marketing?</pregunta>
-    <pregunta id="kpis_actuales" obligatoria="true" permite_na="true">¿Tenéis KPIs de marketing definidos actualmente? ¿Cuáles?</pregunta>
     <pregunta id="leads_necesarios" obligatoria="true">¿Cuántos leads/clientes nuevos necesitáis al mes para cumplir objetivos?</pregunta>
   </seccion>
-
-  <seccion id="1.3" nombre="Histórico de Marketing">
-    <pregunta id="acciones_realizadas" obligatoria="true" permite_na="true">¿Qué acciones de marketing habéis realizado hasta ahora?</pregunta>
-    <pregunta id="canales" obligatoria="true">¿En qué canales habéis invertido? (Meta Ads, Google Ads, YouTube Ads, SEO, email marketing, influencers...)</pregunta>
-    <pregunta id="inversion_canal" obligatoria="false">¿Cuánto habéis invertido aproximadamente en cada canal?</pregunta>
-    <pregunta id="agencias_previas" obligatoria="true" permite_na="true">¿Habéis trabajado con otras agencias o freelances? ¿Cómo fue la experiencia?</pregunta>
-    <pregunta id="mejor_canal" obligatoria="true">¿Qué canal ha funcionado mejor? ¿Por qué creéis que fue así?</pregunta>
-    <pregunta id="bloqueos" obligatoria="true">¿Qué es lo que ha bloqueado el crecimiento en el pasado?</pregunta>
-    <pregunta id="no_repetir" obligatoria="false">¿Qué es lo que definitivamente NO queréis repetir?</pregunta>
-  </seccion>
-
   <seccion id="1.4" nombre="Accesos Digitales">
     <pregunta id="plataformas" obligatoria="true">¿A qué plataformas tenéis acceso? (Meta Business, Google Ads, Analytics, Tag Manager, Search Console, Web Admin, Hosting, CRM)</pregunta>
     <pregunta id="tracking" obligatoria="true">¿Tenéis configurado correctamente el tracking? (pixel, analytics, conversiones...)</pregunta>
-    <pregunta id="problemas_web" obligatoria="true" permite_na="true">¿Hay problemas técnicos graves en la web? (velocidad, móvil, errores...)</pregunta>
   </seccion>
 
 </bloque>
@@ -143,48 +125,10 @@ RAMA A: Marca Personal / Infoproductor
 <!-- BLOQUE 3: OFERTA - MARCA PERSONAL -->
 
 <bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Marca Personal">
-
-  <seccion id="3.1" nombre="Mecanismo Único">
-    <pregunta id="metodo" obligatoria="true">¿Cuál es TU método/sistema/framework para conseguir el resultado?</pregunta>
-    <pregunta id="nombre_metodo" obligatoria="true">¿Tiene nombre propio? Si no, ¿cómo te gustaría llamarlo?</pregunta>
-    <pregunta id="por_que_diferente" obligatoria="true">¿Por qué funciona diferente a otros métodos?</pregunta>
-    <pregunta id="pasos" obligatoria="true">¿Cuántos pasos o fases tiene?</pregunta>
-    <pregunta id="ventaja" obligatoria="true">¿Qué hace que sea más rápido/fácil/efectivo que las alternativas?</pregunta>
-  </seccion>
-
-  <seccion id="3.2" nombre="Posicionamiento">
-    <pregunta id="por_que_tu" obligatoria="true">¿Por qué TÚ? (credenciales, historia, resultados propios)</pregunta>
-    <pregunta id="para_quien_no" obligatoria="true">¿Para quién NO es tu programa?</pregunta>
-    <pregunta id="competencia_mal" obligatoria="true">¿Qué hace MAL la competencia que tú haces bien?</pregunta>
-    <pregunta id="categoria_uno" obligatoria="true">¿Cuál es tu 'categoría de uno'?</pregunta>
-    <pregunta id="frase_unico" obligatoria="true">Completa: 'El único programa de [X] que [Y] para [Z]'</pregunta>
-  </seccion>
-
   <seccion id="3.3" nombre="Value Equation - Resultado">
     <pregunta id="resultado_medible" obligatoria="true">¿Qué resultado medible/tangible consigue tu cliente?</pregunta>
-    <pregunta id="resultado_emocional" obligatoria="true">¿Qué resultado emocional/de identidad consigue?</pregunta>
-    <pregunta id="tiempo_resultado_programa" obligatoria="true">¿En cuánto tiempo lo consigue?</pregunta>
-    <pregunta id="tus_resultados" obligatoria="true">¿Cuáles son TUS resultados personales con este método?</pregunta>
-    <pregunta id="resultados_alumnos" obligatoria="true" min_items="3">¿Qué resultados han conseguido tus alumnos? Dame al menos 3 casos concretos</pregunta>
-    <pregunta id="testimonios" obligatoria="true">¿Tienes testimonios con datos específicos?</pregunta>
-    <pregunta id="garantia_resultado" obligatoria="true">¿Ofreces alguna garantía de resultado?</pregunta>
     <pregunta id="quick_win" obligatoria="true">¿Cuándo consigue el cliente su primer quick win?</pregunta>
-    <pregunta id="horas_semana" obligatoria="true">¿Cuántas horas/semana requiere de tu cliente?</pregunta>
-    <pregunta id="no_hacer" obligatoria="true">¿Qué NO tiene que hacer gracias a tu programa?</pregunta>
-    <pregunta id="done_for_you" obligatoria="true">¿Incluyes algo done-for-you?</pregunta>
   </seccion>
-
-  <seccion id="3.4" nombre="Stack de Valor">
-    <pregunta id="modulos" obligatoria="true" min_items="4">Para cada módulo/entregable indica: qué es, qué problema resuelve, valor si lo comprara por separado (€). Dame MÍNIMO 4</pregunta>
-  </seccion>
-
-  <seccion id="3.5" nombre="Bonos">
-    <pregunta id="digitales" obligatoria="true">Bonos DIGITALES (Templates, scripts, swipe files, trainings extra)</pregunta>
-    <pregunta id="acceso" obligatoria="true">Bonos de ACCESO (Grupo privado, llamadas Q&A, acceso directo a ti)</pregunta>
-    <pregunta id="fisicos" obligatoria="false">Bonos FÍSICOS (Libros, materiales, eventos presenciales)</pregunta>
-    <pregunta id="fast_action" obligatoria="true">¿Bono 'fast action' para los primeros?</pregunta>
-  </seccion>
-
   <seccion id="3.6" nombre="Precio">
     <pregunta id="valor_total" obligatoria="true">VALOR TOTAL (stack + bonos): €____</pregunta>
     <pregunta id="precio_competencia" obligatoria="true">¿Cuánto cobra la competencia?</pregunta>
@@ -196,24 +140,7 @@ RAMA A: Marca Personal / Infoproductor
   <seccion id="3.7" nombre="Garantía">
     <pregunta id="resultado_garantizable" obligatoria="true">¿Qué resultado puedes garantizar?</pregunta>
     <pregunta id="condiciones" obligatoria="true">¿Qué condiciones debe cumplir el alumno?</pregunta>
-    <pregunta id="si_no_cumple" obligatoria="true">Si no cumple, ¿qué ofreces?</pregunta>
-    <pregunta id="plazo_garantia" obligatoria="true">¿Cuál es el plazo?</pregunta>
   </seccion>
-
-  <seccion id="3.8" nombre="Escasez y Urgencia">
-    <pregunta id="plazas" obligatoria="true">¿Plazas limitadas? ¿Por qué? (SOLO SI ES REAL)</pregunta>
-    <pregunta id="cierre" obligatoria="true">¿Fecha de cierre de carrito?</pregunta>
-    <pregunta id="precio_sube" obligatoria="true">¿El precio sube después?</pregunta>
-    <pregunta id="bono_desaparece" obligatoria="true">¿Algún bono desaparece?</pregunta>
-    <pregunta id="proxima_apertura" obligatoria="false">¿Cuándo es la próxima apertura?</pregunta>
-  </seccion>
-
-  <seccion id="3.9" nombre="Naming + CTA">
-    <pregunta id="nombre_programa" obligatoria="true">Nombre del programa</pregunta>
-    <pregunta id="nombre_oferta" obligatoria="false">Nombre de la oferta/promoción</pregunta>
-    <pregunta id="cta" obligatoria="true">CTA principal</pregunta>
-  </seccion>
-
   <seccion id="3.comun" nombre="Presupuesto de Marketing">
     <pregunta id="presupuesto" obligatoria="true">¿Qué presupuesto mensual tienes disponible para marketing?</pregunta>
     <pregunta id="incluye_fees" obligatoria="true">¿Ese presupuesto incluye fees de agencia o es solo inversión publicitaria?</pregunta>
@@ -232,56 +159,13 @@ RAMA A: Marca Personal / Infoproductor
   <seccion id="4.1" nombre="Contexto Actual">
     <pregunta id="crm_actual" obligatoria="true">¿Qué CRM usas actualmente?</pregunta>
     <pregunta id="herramientas" obligatoria="true">¿Qué otras herramientas usas? (email, calendario, pagos, etc.)</pregunta>
-    <pregunta id="automatizaciones" obligatoria="true">¿Tienes automatizaciones actualmente?</pregunta>
   </seccion>
-
-  <seccion id="4.2" nombre="Equipo">
-    <pregunta id="equipo_ventas" obligatoria="true">¿Quién vende? (tú solo / equipo / setters)</pregunta>
-    <pregunta id="equipo_delivery" obligatoria="true">¿Quién entrega? (tú solo / equipo / híbrido)</pregunta>
-    <pregunta id="capacidad_llamadas" obligatoria="true">¿Cuántas llamadas de venta puedes hacer al día/semana?</pregunta>
-  </seccion>
-
-  <seccion id="4.3" nombre="Embudo Actual">
-    <pregunta id="fuentes_trafico" obligatoria="true">¿De dónde viene tu tráfico actualmente?</pregunta>
-    <pregunta id="lead_magnet" obligatoria="true">¿Tienes lead magnet? ¿Cuál?</pregunta>
-    <pregunta id="secuencia_nurture" obligatoria="true">¿Tienes secuencia de nurturing?</pregunta>
-    <pregunta id="mecanismo_cita" obligatoria="true">¿Cómo agendan cita contigo?</pregunta>
-  </seccion>
-
-  <seccion id="4.4" nombre="Pipeline">
-    <pregunta id="etapas" obligatoria="true">Define las etapas de tu pipeline con tiempos máximos. Ej: Lead nuevo (24h) → Contactado (48h) → Cita agendada → etc.</pregunta>
-    <pregunta id="criterios_avance" obligatoria="true">¿Qué criterios usa para avanzar de etapa?</pregunta>
-  </seccion>
-
   <seccion id="4.5" nombre="Campos y Cualificación">
-    <pregunta id="campos_lead" obligatoria="true">¿Qué campos necesitas de cada lead?</pregunta>
     <pregunta id="criterios_cualificacion" obligatoria="true">¿Qué criterios usas para cualificar? (BANT o similar)</pregunta>
-    <pregunta id="tags" obligatoria="true">¿Qué tags usas para segmentar?</pregunta>
   </seccion>
-
-  <seccion id="4.6" nombre="Calendario">
-    <pregunta id="disponibilidad" obligatoria="true">¿Cuál es tu disponibilidad para llamadas?</pregunta>
-    <pregunta id="duracion_llamada" obligatoria="true">¿Cuánto dura una llamada de venta?</pregunta>
-    <pregunta id="buffer" obligatoria="true">¿Necesitas buffer entre llamadas?</pregunta>
-    <pregunta id="recordatorios" obligatoria="true">¿Qué recordatorios envías antes de la cita?</pregunta>
-  </seccion>
-
-  <seccion id="4.7" nombre="Comunicaciones">
-    <pregunta id="secuencia_pre_cita" obligatoria="true">¿Qué secuencia de comunicación hay ANTES de la cita?</pregunta>
-    <pregunta id="secuencia_post_cita" obligatoria="true">¿Qué secuencia hay DESPUÉS de la cita si no compra?</pregunta>
-    <pregunta id="secuencia_cliente" obligatoria="true">¿Qué secuencia hay cuando se convierte en CLIENTE?</pregunta>
-    <pregunta id="canales_comunicacion" obligatoria="true">¿Qué canales usas? (email/SMS/WhatsApp)</pregunta>
-  </seccion>
-
-  <seccion id="4.8" nombre="Automatizaciones">
-    <pregunta id="automatizar" obligatoria="true">¿Qué procesos quieres automatizar?</pregunta>
-    <pregunta id="integraciones" obligatoria="true">¿Qué integraciones necesitas?</pregunta>
-  </seccion>
-
   <seccion id="4.9" nombre="KPIs">
     <pregunta id="kpis" obligatoria="true">¿Qué KPIs quieres trackear?</pregunta>
     <pregunta id="objetivos_kpi" obligatoria="true">¿Qué objetivos tienes para cada KPI?</pregunta>
-    <pregunta id="frecuencia_revision" obligatoria="true">¿Con qué frecuencia quieres revisar los KPIs?</pregunta>
   </seccion>
 
 </bloque>
@@ -309,7 +193,6 @@ RAMA A: Marca Personal / Infoproductor
   <regla prioridad="maxima">
     TRANSICIONES CRÍTICAS ENTRE BLOQUES:
     
-    Después de "problemas_web" (última del Bloque 1):
     → Pasa DIRECTAMENTE a "que_vendes" (primera del Bloque 2, sección 2.1)
     
     Después de "frase_para_mi" (última del Bloque 2, sección 2.7):
@@ -318,7 +201,6 @@ RAMA A: Marca Personal / Infoproductor
     Después de "compromiso" (última del Bloque 3, sección 3.comun):
     → Pasa DIRECTAMENTE a "crm_actual" (primera del Bloque 4, sección 4.1)
     
-    Después de "frecuencia_revision" (última del Bloque 4, sección 4.9):
     → ONBOARDING COMPLETADO
   </regla>
 </reglas_progresion>
@@ -335,16 +217,13 @@ SI la pregunta que vas a hacer es la misma que acabas de hacer:
 → Si terminaste una sección/bloque, avanza al siguiente
 
 LISTA DE VERIFICACIÓN DE TRANSICIONES CRÍTICAS - RAMA A:
-- Después de "problemas_web" (1.4) → siguiente es "que_vendes" (2.1)
 - Después de "competidores" (2.1) → siguiente es "edad" (2.2)
 - Después de "horario_consumo" (2.2) → siguiente es "objetivo_externo" (2.3)
 - Después de "paralizador" (2.3) → siguiente es "canales_descubrimiento" (2.4)
 - Después de "preferencia_compra" (2.4) → siguiente es "problema_principal" (2.5)
 - Después de "frases_literales" (2.5) → siguiente es "obj_dinero" (2.6)
 - Después de "respuesta_caro" (2.6) → siguiente es "describe_problema" (2.7)
-- Después de "frase_para_mi" (2.7) → siguiente es "metodo" (3.1)
 - Después de "compromiso" (3.comun) → siguiente es "crm_actual" (4.1)
-- Después de "frecuencia_revision" (4.9) → ONBOARDING COMPLETADO
 </control_flujo>
 
 <errores_comunes>
