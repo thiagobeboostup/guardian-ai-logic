@@ -12,10 +12,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { LayoutDashboard, Mail, MessagesSquare, LogOut, Sparkles } from 'lucide-react';
+import { LayoutDashboard, Mail, MessagesSquare, LogOut, Sparkles, Kanban } from 'lucide-react';
 import logo from '@/assets/logo.png';
 
-export type AdminView = 'dashboard' | 'emails' | 'onboardings';
+export type AdminView = 'dashboard' | 'emails' | 'onboardings' | 'pipeline' | 'client';
 
 interface ClientRow {
   email: string;
@@ -132,6 +132,15 @@ const AdminSidebar = ({
                 }}
               />
               <NavItem
+                icon={<Kanban className="h-4 w-4" />}
+                label="Pipeline"
+                active={view === 'pipeline'}
+                onClick={() => {
+                  onSelectClient(null);
+                  onViewChange('pipeline');
+                }}
+              />
+              <NavItem
                 icon={<MessagesSquare className="h-4 w-4" />}
                 label="Onboardings"
                 active={view === 'onboardings' && !selectedClient}
@@ -191,7 +200,7 @@ const AdminSidebar = ({
                       isActive={selectedClient === c.email}
                       onClick={() => {
                         onSelectClient(c.email);
-                        onViewChange('onboardings');
+                        onViewChange('client');
                       }}
                       title={c.email}
                       className="group h-9 gap-2.5 rounded-lg px-2"
