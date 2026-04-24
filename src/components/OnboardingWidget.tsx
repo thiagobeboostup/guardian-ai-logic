@@ -260,17 +260,25 @@ const OnboardingWidget = () => {
     if (!conversationId) return;
     try {
       console.log('Enviando brief via Edge Function send-brief...');
-      const { data, error } = await supabase.functions.invoke('generate-brief', {
-        body: { conversationId }
+      const { data, error } = await supabase.functions.invoke('send-brief', {
+        body: {
+          email: email.trim().toLowerCase(),
+          conversationId,
+          categoria: selectedCategoria,
+        }
       });
       if (error) {
-        console.error('Error en generate-brief:', error);
+        console.error('Error en send-brief:', error);
         // Fallback: retry once more after 5s
         setTimeout(async () => {
           try {
-            console.log('Reintentando generate-brief (fallback)...');
-            await supabase.functions.invoke('generate-brief', {
-              body: { conversationId }
+            console.log('Reintentando send-brief (fallback)...');
+            await supabase.functions.invoke('send-brief', {
+              body: {
+                email: email.trim().toLowerCase(),
+                conversationId,
+                categoria: selectedCategoria,
+              }
             });
             console.log('Brief enviado en reintento fallback');
           } catch (retryErr) {
