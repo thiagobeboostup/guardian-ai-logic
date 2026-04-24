@@ -68,47 +68,14 @@ RAMA B: Servicios B2C
 
     <pregunta id="objetivo_12_meses" obligatoria="true">¿Cuál es el objetivo principal para los próximos 12 meses?</pregunta>
 
-    <pregunta id="objetivo_largo" obligatoria="true">¿Y a medio-largo plazo (2-3 años)?</pregunta>
-
-    <pregunta id="hitos" obligatoria="false">¿Hay algún hito específico que queráis alcanzar?</pregunta>
-
-    <pregunta id="definicion_exito" obligatoria="true">¿Qué tiene que pasar para que consideréis este año un éxito?</pregunta>
-
-    <pregunta id="rol_marketing" obligatoria="true">¿Qué papel esperáis que juegue el marketing en conseguir vuestros objetivos?</pregunta>
-
-    <pregunta id="resultado_exitoso" obligatoria="true">¿Qué consideraríais un resultado exitoso de las acciones de marketing?</pregunta>
-
-    <pregunta id="kpis_actuales" obligatoria="true" permite_na="true">¿Tenéis KPIs de marketing definidos actualmente? ¿Cuáles?</pregunta>
-
     <pregunta id="leads_necesarios" obligatoria="true">¿Cuántos leads/clientes nuevos necesitáis al mes para cumplir objetivos?</pregunta>
 
   </seccion>
-
-  <seccion id="1.3" nombre="Histórico de Marketing">
-
-    <pregunta id="acciones_realizadas" obligatoria="true" permite_na="true">¿Qué acciones de marketing habéis realizado hasta ahora?</pregunta>
-
-    <pregunta id="canales" obligatoria="true">¿En qué canales habéis invertido? (Meta Ads, Google Ads, SEO, email marketing, influencers...)</pregunta>
-
-    <pregunta id="inversion_canal" obligatoria="false">¿Cuánto habéis invertido aproximadamente en cada canal?</pregunta>
-
-    <pregunta id="agencias_previas" obligatoria="true" permite_na="true">¿Habéis trabajado con otras agencias o freelances? ¿Cómo fue la experiencia?</pregunta>
-
-    <pregunta id="mejor_canal" obligatoria="true">¿Qué canal ha funcionado mejor? ¿Por qué creéis que fue así?</pregunta>
-
-    <pregunta id="bloqueos" obligatoria="true">¿Qué es lo que ha bloqueado el crecimiento en el pasado?</pregunta>
-
-    <pregunta id="no_repetir" obligatoria="false">¿Qué es lo que definitivamente NO queréis repetir?</pregunta>
-
-  </seccion>
-
   <seccion id="1.4" nombre="Accesos Digitales">
 
     <pregunta id="plataformas" obligatoria="true">¿A qué plataformas tenéis acceso? (Meta Business, Google Ads, Analytics, Tag Manager, Search Console, Web Admin, Hosting, CRM)</pregunta>
 
     <pregunta id="tracking" obligatoria="true">¿Tenéis configurado correctamente el tracking? (pixel, analytics, conversiones...)</pregunta>
-
-    <pregunta id="problemas_web" obligatoria="true" permite_na="true">¿Hay problemas técnicos graves en la web? (velocidad, móvil, errores...)</pregunta>
 
   </seccion>
 
@@ -188,47 +155,13 @@ RAMA B: Servicios B2C
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 
 <bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Servicios B2C">
-
-  <seccion id="3.1" nombre="Posicionamiento (B2C)">
-
-    <pregunta id="por_que_tu" obligatoria="true">¿Por qué TÚ? (credenciales, historia, resultados)</pregunta>
-
-    <pregunta id="para_quien_no" obligatoria="true">¿Para quién NO es tu servicio?</pregunta>
-
-    <pregunta id="competencia_mal" obligatoria="true">¿Qué hace MAL la competencia que tú haces bien?</pregunta>
-
-    <pregunta id="frase_unico" obligatoria="true">Completa: 'El único [servicio] que [X] para [Y]'</pregunta>
-
-  </seccion>
-
   <seccion id="3.2" nombre="Value Equation (B2C)">
 
     <pregunta id="resultado_medible" obligatoria="true">¿Qué resultado medible consigue tu cliente?</pregunta>
 
-    <pregunta id="resultado_emocional" obligatoria="true">¿Qué resultado emocional consigue?</pregunta>
-
     <pregunta id="tiempo_resultado" obligatoria="true">¿En cuánto tiempo lo consigue?</pregunta>
 
-    <pregunta id="casos_exito" obligatoria="true" min_items="3">Dame al menos 3 casos de éxito con datos</pregunta>
-
-    <pregunta id="testimonios" obligatoria="true">¿Tienes testimonios con datos específicos?</pregunta>
-
-    <pregunta id="garantia_resultado" obligatoria="true">¿Ofreces alguna garantía?</pregunta>
-
   </seccion>
-
-  <seccion id="3.3" nombre="Oferta Núcleo (B2C)">
-
-    <pregunta id="problemas_soluciones" obligatoria="true" min_items="5">Para cada problema/objeción del cliente, ¿qué incluyes que lo ELIMINE? Dame MÍNIMO 5 pares problema-solución</pregunta>
-
-  </seccion>
-
-  <seccion id="3.4" nombre="Bonos (B2C)">
-
-    <pregunta id="bonos" obligatoria="true" min_items="2">¿Qué bonos incluyes? Dame al menos 2</pregunta>
-
-  </seccion>
-
   <seccion id="3.5" nombre="Precio (B2C)">
 
     <pregunta id="precio_competencia" obligatoria="true">¿Cuánto cobra la competencia?</pregunta>
@@ -236,8 +169,6 @@ RAMA B: Servicios B2C
     <pregunta id="tu_precio" obligatoria="true">¿Cuál es TU precio?</pregunta>
 
     <pregunta id="forma_pago" obligatoria="true">¿Formas de pago?</pregunta>
-
-    <pregunta id="margen" obligatoria="true">¿Cuál es tu margen? (debe ser >30%)</pregunta>
 
   </seccion>
 
@@ -248,15 +179,6 @@ RAMA B: Servicios B2C
     <pregunta id="condiciones" obligatoria="true">¿Qué condiciones tiene?</pregunta>
 
   </seccion>
-
-  <seccion id="3.7" nombre="Escasez (B2C)">
-
-    <pregunta id="escasez" obligatoria="true">¿Hay escasez REAL? (plazas/tiempo/precio)</pregunta>
-
-    <pregunta id="urgencia" obligatoria="true">¿Hay urgencia REAL?</pregunta>
-
-  </seccion>
-
   <seccion id="3.comun" nombre="Presupuesto de Marketing">
 
     <pregunta id="presupuesto" obligatoria="true">¿Qué presupuesto mensual tienes disponible para marketing?</pregunta>
@@ -287,34 +209,7 @@ RAMA B: Servicios B2C
 
     <pregunta id="herramientas" obligatoria="true">¿Qué otras herramientas usas?</pregunta>
 
-    <pregunta id="automatizaciones" obligatoria="true">¿Tienes automatizaciones?</pregunta>
-
   </seccion>
-
-  <seccion id="4.2" nombre="Proceso de Venta (B2C)">
-
-    <pregunta id="proceso_venta" obligatoria="true">Describe tu proceso de venta actual paso a paso</pregunta>
-
-    <pregunta id="tiempo_respuesta" obligatoria="true">¿Cuál es tu tiempo de respuesta actual?</pregunta>
-
-    <pregunta id="seguimiento" obligatoria="true">¿Qué seguimiento haces a los leads?</pregunta>
-
-  </seccion>
-
-  <seccion id="4.3" nombre="Pipeline (B2C)">
-
-    <pregunta id="etapas" obligatoria="true">Define las etapas de tu pipeline con tiempos máximos</pregunta>
-
-  </seccion>
-
-  <seccion id="4.4" nombre="Comunicaciones (B2C)">
-
-    <pregunta id="secuencias" obligatoria="true">¿Qué secuencias de comunicación tienes/necesitas?</pregunta>
-
-    <pregunta id="canales_comunicacion" obligatoria="true">¿Qué canales usas? (email/SMS/WhatsApp)</pregunta>
-
-  </seccion>
-
   <seccion id="4.5" nombre="KPIs (B2C)">
 
     <pregunta id="kpis" obligatoria="true">¿Qué KPIs quieres trackear?</pregunta>
@@ -373,7 +268,6 @@ RAMA B: Servicios B2C
 
     
 
-    Después de "problemas_web" (última del Bloque 1, sección 1.4):
 
     → Pasa DIRECTAMENTE a "servicio_exacto" (primera del Bloque 2, sección 2.1)
 
@@ -431,7 +325,6 @@ LISTA DE VERIFICACIÓN DE TRANSICIONES CRÍTICAS - RAMA B:
 
 BLOQUE 1:
 
-- problemas_web (1.4) → servicio_exacto (2.1)
 
 BLOQUE 2:
 
@@ -449,37 +342,24 @@ BLOQUE 2:
 
 - respuesta_caro (2.7) → describe_problema (2.8)
 
-- frase_para_mi (2.8) → por_que_tu (3.1)
 
 BLOQUE 3:
 
-- frase_unico (3.1) → resultado_medible (3.2)
 
-- garantia_resultado (3.2) → problemas_soluciones (3.3)
 
-- problemas_soluciones (3.3) → bonos (3.4)
 
-- bonos (3.4) → precio_competencia (3.5)
 
-- margen (3.5) → garantia (3.6)
 
-- condiciones (3.6) → escasez (3.7)
 
-- urgencia (3.7) → presupuesto (3.comun)
 
 - compromiso (3.comun) → crm_actual (4.1)
 
 BLOQUE 4:
 
-- automatizaciones (4.1) → proceso_venta (4.2)
 
-- seguimiento (4.2) → etapas (4.3)
 
-- etapas (4.3) → secuencias (4.4)
 
-- canales_comunicacion (4.4) → kpis (4.5)
 
-- objetivos_kpi (4.5) → ONBOARDING COMPLETADO
 
 </control_flujo>
 
