@@ -127,7 +127,6 @@ RAMA A: Marca Personal / Infoproductor
 <bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Marca Personal">
   <seccion id="3.3" nombre="Value Equation - Resultado">
     <pregunta id="resultado_medible" obligatoria="true">¿Qué resultado medible/tangible consigue tu cliente?</pregunta>
-    <pregunta id="quick_win" obligatoria="true">¿Cuándo consigue el cliente su primer quick win?</pregunta>
   </seccion>
   <seccion id="3.6" nombre="Precio">
     <pregunta id="valor_total" obligatoria="true">VALOR TOTAL (stack + bonos): €____</pregunta>
