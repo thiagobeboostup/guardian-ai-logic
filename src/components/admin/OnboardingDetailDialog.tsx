@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Send, Download, Trash2, User, Bot } from 'lucide-react';
+import { Loader2, FileText, Download, Trash2, User, Bot, ExternalLink, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 export interface OnboardingRow {
@@ -42,6 +42,18 @@ interface OpportunityInfo {
   opportunity_data: Record<string, unknown> | null;
 }
 
+interface BriefRow {
+  id: string;
+  status: 'pending' | 'generating' | 'success' | 'partial' | 'failed';
+  pdf_url: string | null;
+  drive_file_url: string | null;
+  slack_channel_name: string | null;
+  steps: Record<string, { ok: boolean; error?: string }> | null;
+  error: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 interface Props {
   onboarding: OnboardingRow | null;
   open: boolean;
@@ -52,8 +64,9 @@ interface Props {
 const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: Props) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [opportunity, setOpportunity] = useState<OpportunityInfo | null>(null);
+  const [brief, setBrief] = useState<BriefRow | null>(null);
   const [loading, setLoading] = useState(false);
-  const [resending, setResending] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -61,7 +74,7 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
     if (!open || !onboarding) return;
     const load = async () => {
       setLoading(true);
-      const [msgRes, oppRes] = await Promise.all([
+      const [msgRes, oppRes, briefRes] = await Promise.all([
         supabase
           .from('messages')
           .select('id, role, content, created_at')
@@ -71,6 +84,13 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
           .from('allowed_emails')
           .select('opportunity_id, opportunity_data')
           .eq('email', onboarding.email.toLowerCase())
+          .maybeSingle(),
+        supabase
+          .from('briefs')
+          .select('id, status, pdf_url, drive_file_url, slack_channel_name, steps, error, created_at, updated_at')
+          .eq('conversation_id', onboarding.id)
+          .order('created_at', { ascending: false })
+          .limit(1)
           .maybeSingle(),
       ]);
       if (msgRes.data) setMessages(msgRes.data);
@@ -82,6 +102,7 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
             }
           : null,
       );
+      setBrief((briefRes.data as BriefRow | null) ?? null);
       setLoading(false);
     };
     load();
@@ -89,26 +110,31 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
 
   if (!onboarding) return null;
 
-  const handleResend = async () => {
-    setResending(true);
+  const handleGenerateBrief = async () => {
+    setGenerating(true);
     try {
-      const { data, error } = await supabase.functions.invoke('send-brief', {
-        body: {
-          email: onboarding.email,
-          conversationId: onboarding.id,
-          categoria: onboarding.categoria,
-        },
+      const { data, error } = await supabase.functions.invoke('generate-brief', {
+        body: { conversationId: onboarding.id },
       });
       if (error) throw error;
       toast({
-        title: 'Brief reenviado',
-        description: `Brief: ${data?.brief?.success ? 'OK' : 'FAIL'} · Completo: ${data?.completo?.success ? 'OK' : 'FAIL'}`,
+        title: data?.status === 'success' ? 'Brief generado' : 'Brief generado (parcial)',
+        description: data?.pdfUrl ? 'PDF disponible' : 'Revisa el estado por pasos',
       });
+      // Reload brief row
+      const { data: fresh } = await supabase
+        .from('briefs')
+        .select('id, status, pdf_url, drive_file_url, slack_channel_name, steps, error, created_at, updated_at')
+        .eq('conversation_id', onboarding.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      setBrief((fresh as BriefRow | null) ?? null);
     } catch (err) {
       console.error(err);
-      toast({ title: 'Error al reenviar', variant: 'destructive' });
+      toast({ title: 'Error al generar brief', variant: 'destructive' });
     } finally {
-      setResending(false);
+      setGenerating(false);
     }
   };
 
@@ -186,14 +212,21 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
 
           {/* Actions */}
           <div className="flex flex-wrap gap-2 border-b border-border/50 pb-3">
-            <Button size="sm" onClick={handleResend} disabled={resending}>
-              {resending ? (
+            <Button size="sm" onClick={handleGenerateBrief} disabled={generating}>
+              {generating ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               ) : (
-                <Send className="w-4 h-4 mr-2" />
+                <FileText className="w-4 h-4 mr-2" />
               )}
-              Reenviar al webhook
+              {brief ? 'Regenerar brief' : 'Generar brief'}
             </Button>
+            {brief?.pdf_url && (
+              <Button size="sm" variant="outline" asChild>
+                <a href={brief.pdf_url} target="_blank" rel="noreferrer">
+                  <ExternalLink className="w-4 h-4 mr-2" /> Ver PDF
+                </a>
+              </Button>
+            )}
             <Button size="sm" variant="outline" onClick={() => handleDownload('json')}>
               <Download className="w-4 h-4 mr-2" /> JSON
             </Button>
@@ -209,6 +242,9 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
               <Trash2 className="w-4 h-4 mr-2" /> Eliminar
             </Button>
           </div>
+
+          {/* Brief status */}
+          {brief && <BriefStatusPanel brief={brief} />}
 
           {/* Opportunity info */}
           {opportunity?.opportunity_id && (
@@ -288,5 +324,84 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
     </>
   );
 };
+
+const BRIEF_STEPS = [
+  { key: 'claude', label: 'HTML (Claude)' },
+  { key: 'pdf', label: 'PDF' },
+  { key: 'drive', label: 'Google Drive' },
+  { key: 'slack', label: 'Slack' },
+  { key: 'gmail', label: 'Email' },
+] as const;
+
+const statusBadge = (status: BriefRow['status']) => {
+  const styles: Record<BriefRow['status'], string> = {
+    pending: 'bg-muted text-muted-foreground',
+    generating: 'bg-primary/15 text-primary',
+    success: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+    partial: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+    failed: 'bg-destructive/15 text-destructive',
+  };
+  const labels: Record<BriefRow['status'], string> = {
+    pending: 'Pendiente',
+    generating: 'Generando…',
+    success: 'Éxito',
+    partial: 'Parcial',
+    failed: 'Fallido',
+  };
+  return (
+    <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${styles[status]}`}>
+      {labels[status]}
+    </span>
+  );
+};
+
+const BriefStatusPanel = ({ brief }: { brief: BriefRow }) => (
+  <div className="bg-secondary/40 rounded-lg p-3 border border-border/50 text-sm space-y-2">
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <span className="font-medium">Brief</span>
+        {statusBadge(brief.status)}
+        {brief.slack_channel_name && (
+          <span className="text-xs text-muted-foreground">#{brief.slack_channel_name}</span>
+        )}
+      </div>
+      <span className="text-xs text-muted-foreground">
+        {new Date(brief.updated_at).toLocaleString('es-ES')}
+      </span>
+    </div>
+    <div className="flex flex-wrap gap-1.5">
+      {BRIEF_STEPS.map(({ key, label }) => {
+        const step = brief.steps?.[key];
+        if (!step) {
+          return (
+            <span key={key} className="text-[11px] rounded-md bg-background/60 border border-border/50 px-2 py-0.5 text-muted-foreground">
+              {label}
+            </span>
+          );
+        }
+        return (
+          <span
+            key={key}
+            className={`inline-flex items-center gap-1 text-[11px] rounded-md border px-2 py-0.5 ${
+              step.ok
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                : 'bg-destructive/10 border-destructive/30 text-destructive'
+            }`}
+            title={step.error || ''}
+          >
+            {step.ok ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+            {label}
+          </span>
+        );
+      })}
+    </div>
+    {brief.error && (
+      <p className="text-xs text-destructive break-words">
+        <AlertCircle className="inline w-3 h-3 mr-1" />
+        {brief.error}
+      </p>
+    )}
+  </div>
+);
 
 export default OnboardingDetailDialog;
