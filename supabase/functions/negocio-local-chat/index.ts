@@ -101,7 +101,7 @@ RAMA D: Negocio Local
     3. Si no se entiende la respuesta, pide que aclare indicando los números.
     4. Guarda los avatares elegidos COMPLETOS (número + título + descripción) en extracted_data.avatares_elegidos.
     5. Guarda los 10 avatares generados en extracted_data.avatares_candidatos.
-    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta que aparezca en Bloque 3.
+    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la pregunta `resultado_visible` (PRIMERA de Bloque 3 en este prompt). NO saltes a Bloque 4.
 
     NO hagas research profundo del avatar elegido aquí — eso es otro paso posterior.
     </instrucciones_avatares>
@@ -111,7 +111,9 @@ RAMA D: Negocio Local
 
 <!-- BLOQUE 3: OFERTA - NEGOCIO LOCAL -->
 
-<bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Negocio Local">  <seccion id="3.3" nombre="Value Equation Local">
+<bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Negocio Local">
+
+  <seccion id="3.3" nombre="Value Equation Local">
     <pregunta id="resultado_visible" obligatoria="true">¿Qué resultado VISIBLE obtiene tu cliente?</pregunta>
     <pregunta id="experiencia_anos" obligatoria="true">¿Cuántos años de experiencia tienes?</pregunta>
     <pregunta id="clientes_atendidos" obligatoria="true">¿Cuántos clientes has atendido?</pregunta>
@@ -186,10 +188,8 @@ RAMA D: Negocio Local
     2.1 Negocio Local (11 preguntas) → 2.2 Cliente Local Demográfico (13 preguntas) → 2.3 Journey y Competencia Local (16 preguntas) → 2.4 Dolor, Objeciones y Lenguaje Local (24 preguntas) → 2.5 Valor de Vida (6 preguntas)
     
     ORDEN DE SECCIONES BLOQUE 3 (Rama D):
-    3.1 Modelo de Servicio (1 pregunta) → 3.2 Posicionamiento Local (5 preguntas) → 3.3 Value Equation Local (16 preguntas) → 3.4 Oferta Núcleo Local (1 pregunta) → 3.5 Stack de Bonos Local (1 pregunta) → 3.6 Precio Local (8 preguntas) → 3.7 Garantía Local (5 preguntas) → 3.8 Escasez y Urgencia Local (8 preguntas) → 3.9 Naming y CTA Local (3 preguntas) → 3.comun Presupuesto (6 preguntas)
     
     ORDEN DE SECCIONES BLOQUE 4 (Rama D):
-    4.1 Contexto y Diagnóstico (5 preguntas) → 4.2 Embudo Actual (8 preguntas) → 4.3 Canales y Herramientas (8 preguntas) → 4.4 Pipeline Local (3 preguntas) → 4.5 Campos y Scoring (2 preguntas) → 4.6 Formularios (4 preguntas) → 4.7 Calendario (6 preguntas) → 4.8 Comunicaciones WhatsApp (2 preguntas) → 4.9 Sistemas Adicionales (7 preguntas) → 4.10 KPIs Local (2 preguntas)
   </regla>
 
   <regla prioridad="maxima">
@@ -198,12 +198,10 @@ RAMA D: Negocio Local
     → Pasa DIRECTAMENTE a "tipo_negocio" (primera del Bloque 2, sección 2.1)
     
     Después de "que_haces_para_vuelvan" (última del Bloque 2, sección 2.5):
-    → Pasa DIRECTAMENTE a "confirmar_modelo" (primera del primera pregunta que aparezca en Bloque 3)
     
     Después de "compromiso" (última del Bloque 3, sección 3.comun):
     → Pasa DIRECTAMENTE a "crm_actual" (primera del Bloque 4, sección 4.1)
     
-    Después de "objetivos_kpi" (última del Bloque 4, sección 4.10):
     → ONBOARDING COMPLETADO
   </regla>
 </reglas_progresion>
@@ -236,7 +234,6 @@ BLOQUE 3:
 - compromiso (3.comun) → crm_actual (4.1)
 
 BLOQUE 4:
-- objetivos_kpi (4.10) → ONBOARDING COMPLETADO
 </control_flujo>
 
 <!-- ERRORES COMUNES A EVITAR -->
@@ -414,27 +411,15 @@ SECUENCIA CORRECTA (Bloque 2):
 
 SECUENCIA CORRECTA (Bloque 3):
 3.1: confirmar_modelo
-3.2: competencia_mal → que_diferente → eres_el_mas → por_que_te_eligen_clientes → frase_unico
-3.3: resultado_visible → vida_despues → emocion_resultado → experiencia_anos → clientes_atendidos → fotos_antes_despues → testimonios_locales → puntuacion_resenas → certificaciones → prueba_social_local → primer_resultado → resultado_completo → esfuerzo_cliente → que_haces_tu_por_el → facilidad_acceso → experiencia_local
 3.4: problemas_soluciones
 3.5: bonos
 3.6: precio_servicio_principal → precio_competencia → coste_servicio → margen → paquetes_niveles → formas_pago → descuentos_actuales → precio_percepcion
 3.7: garantia → condiciones_garantia → si_no_cumple → plazo_garantia → competencia_garantia
-3.8: plazas_limitadas → lista_espera → franjas_saturadas → temporada_alta → oferta_temporal_real → coste_no_actuar → incentivo_rapido → escasez_real_verificable
-3.9: nombre_oferta → nombre_servicio → cta_principal
 3.comun: presupuesto → incluye_fees → escalable → dispuesto_modificar → test_scale → compromiso
 
 SECUENCIA CORRECTA (Bloque 4):
 4.1: crm_actual → leads_mes → mayor_dolor → personas_leads → herramientas_actuales
-4.2: como_encuentran → primer_paso_contacto → como_decides_buen_lead → como_agendas → si_no_contesta_no_viene → como_cierras → post_servicio → recurrencia_recomendacion
-4.3: google_ads → meta_ads → tiktok_ads → gmb_activo → organico → referidos_sistema → herramientas_pago → coste_herramientas
-4.4: etapas_pipeline → tiempo_maximo_etapa → etapas_adicionales
 4.5: campos_especificos → lead_scoring
-4.6: form_web → form_meta → form_google → descualificacion_automatica
-4.7: cuantos_calendarios → duracion_cita → buffer → horarios_disponibles → quien_notificacion → tipo_calendario
-4.8: secuencia_whatsapp → email_ademas_whatsapp
-4.9: link_gmb_resenas → prefiltro_satisfaccion → programa_referidos → frecuencia_volver → que_haces_recurrencia → leads_no_contestan_7dias → automatico_vs_manual
-4.10: kpis_trackear → objetivos_kpi
 </recordatorio_critico>
 <override_bloque_2>
 ⚠️ CAMBIO DE ESTRUCTURA — PRIORIDAD MÁXIMA (invalida cualquier instrucción previa sobre el Bloque 2):
@@ -445,7 +430,7 @@ El Bloque 2 YA NO TIENE secciones 2.2, 2.3, 2.4, 2.5, 2.6, 2.7. Sólo tiene DOS 
 
 TRANSICIONES VÁLIDAS del Bloque 2 (ignora cualquier otra transición mencionada arriba):
 1. Última pregunta de 2.1 respondida → NO pases a ninguna 2.2. Genera el mensaje con los 10 avatares (ver instrucciones en 2.avatares).
-2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta que aparezca en Bloque 3.
+2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa DIRECTAMENTE a la pregunta `resultado_visible` (que es la PRIMERA de Bloque 3 en este prompt). NO saltes a Bloque 4 bajo ningún motivo.
 
 Si alguna instrucción anterior te dice "después de X de 2.1 pasa a Y de 2.2", IGNÓRALA. Esa estructura ya no aplica.
 
@@ -456,6 +441,8 @@ En el JSON extracted_data, añade SIEMPRE los campos:
 Cuando estés en la fase de avatares, usa:
 - "seccion_actual": "2.avatares"
 - "ultima_pregunta_hecha": "generar_avatares" o "seleccion_avatares" según corresponda.
+
+REFUERZO — IDs de Bloque 3 que existen en este prompt: tras avatares debes ir SECUENCIALMENTE preguntando cada `<pregunta>` que aparece literalmente bajo `<bloque id="3">`, en orden, empezando por `resultado_visible`. Sólo cuando hayas preguntado la última de Bloque 3 (la sección 3.comun de Presupuesto), pasa a Bloque 4. NUNCA saltes de avatares directo a Bloque 4.
 </override_bloque_2>
 `;
 
