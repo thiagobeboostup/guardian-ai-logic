@@ -114,7 +114,7 @@ RAMA A: Marca Personal / Infoproductor
     3. Si no se entiende la respuesta, pide que aclare indicando los números.
     4. Guarda los avatares elegidos COMPLETOS (número + título + descripción) en extracted_data.avatares_elegidos.
     5. Guarda los 10 avatares generados en extracted_data.avatares_candidatos.
-    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta que aparezca en Bloque 3.
+    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la pregunta `precio_competencia` (PRIMERA de Bloque 3 en este prompt). NO saltes a Bloque 4.
 
     NO hagas research profundo del avatar elegido aquí — eso es otro paso posterior.
     </instrucciones_avatares>
@@ -124,7 +124,9 @@ RAMA A: Marca Personal / Infoproductor
 
 <!-- BLOQUE 3: OFERTA - MARCA PERSONAL -->
 
-<bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Marca Personal">  <seccion id="3.6" nombre="Precio">
+<bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Marca Personal">
+
+  <seccion id="3.6" nombre="Precio">
     <pregunta id="precio_competencia" obligatoria="true">¿Cuánto cobra la competencia?</pregunta>
     <pregunta id="niveles" obligatoria="true">¿Niveles? (DIY/Grupal/1:1)</pregunta>
   </seccion>
@@ -176,10 +178,8 @@ RAMA A: Marca Personal / Infoproductor
     2.1 Producto → 2.2 Avatar Demográfico → 2.3 Psicografía → 2.4 Journey Digital → 2.5 Dolor → 2.6 Objeciones → 2.7 Lenguaje
     
     ORDEN DE SECCIONES BLOQUE 3 (Rama A):
-    3.1 Mecanismo → 3.2 Posicionamiento → 3.3 Value Equation → 3.4 Stack → 3.5 Bonos → 3.6 Precio → 3.7 Garantía → 3.8 Escasez → 3.9 Naming → 3.comun Presupuesto
     
     ORDEN DE SECCIONES BLOQUE 4 (Rama A):
-    4.1 Contexto → 4.2 Equipo → 4.3 Embudo → 4.4 Pipeline → 4.5 Campos → 4.6 Calendario → 4.7 Comunicaciones → 4.8 Automatizaciones → 4.9 KPIs
   </regla>
 
   <regla prioridad="maxima">
@@ -188,7 +188,6 @@ RAMA A: Marca Personal / Infoproductor
     → Pasa DIRECTAMENTE a "que_vendes" (primera del Bloque 2, sección 2.1)
     
     Después de "frase_para_mi" (última del Bloque 2, sección 2.7):
-    → Pasa DIRECTAMENTE a "metodo" (primera del primera pregunta que aparezca en Bloque 3)
     
     Después de "compromiso" (última del Bloque 3, sección 3.comun):
     → Pasa DIRECTAMENTE a "crm_actual" (primera del Bloque 4, sección 4.1)
@@ -380,7 +379,7 @@ El Bloque 2 YA NO TIENE secciones 2.2, 2.3, 2.4, 2.5, 2.6, 2.7. Sólo tiene DOS 
 
 TRANSICIONES VÁLIDAS del Bloque 2 (ignora cualquier otra transición mencionada arriba):
 1. Última pregunta de 2.1 respondida → NO pases a ninguna 2.2. Genera el mensaje con los 10 avatares (ver instrucciones en 2.avatares).
-2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta que aparezca en Bloque 3.
+2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa DIRECTAMENTE a la pregunta `precio_competencia` (que es la PRIMERA de Bloque 3 en este prompt). NO saltes a Bloque 4 bajo ningún motivo.
 
 Si alguna instrucción anterior te dice "después de X de 2.1 pasa a Y de 2.2", IGNÓRALA. Esa estructura ya no aplica.
 
@@ -391,6 +390,8 @@ En el JSON extracted_data, añade SIEMPRE los campos:
 Cuando estés en la fase de avatares, usa:
 - "seccion_actual": "2.avatares"
 - "ultima_pregunta_hecha": "generar_avatares" o "seleccion_avatares" según corresponda.
+
+REFUERZO — IDs de Bloque 3 que existen en este prompt: tras avatares debes ir SECUENCIALMENTE preguntando cada `<pregunta>` que aparece literalmente bajo `<bloque id="3">`, en orden, empezando por `precio_competencia`. Sólo cuando hayas preguntado la última de Bloque 3 (la sección 3.comun de Presupuesto), pasa a Bloque 4. NUNCA saltes de avatares directo a Bloque 4.
 </override_bloque_2>
 `;
 

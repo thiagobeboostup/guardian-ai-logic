@@ -140,7 +140,7 @@ RAMA B: Servicios B2C
     3. Si no se entiende la respuesta, pide que aclare indicando los números.
     4. Guarda los avatares elegidos COMPLETOS (número + título + descripción) en extracted_data.avatares_elegidos.
     5. Guarda los 10 avatares generados en extracted_data.avatares_candidatos.
-    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta que aparezca en Bloque 3.
+    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la pregunta `precio_competencia` (PRIMERA de Bloque 3 en este prompt). NO saltes a Bloque 4.
 
     NO hagas research profundo del avatar elegido aquí — eso es otro paso posterior.
     </instrucciones_avatares>
@@ -152,7 +152,9 @@ RAMA B: Servicios B2C
 <!--                    BLOQUE 3: OFERTA - SERVICIOS B2C                         -->
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 
-<bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Servicios B2C">  <seccion id="3.5" nombre="Precio (B2C)">
+<bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - Servicios B2C">
+
+  <seccion id="3.5" nombre="Precio (B2C)">
 
     <pregunta id="precio_competencia" obligatoria="true">¿Cuánto cobra la competencia?</pregunta>
 
@@ -240,13 +242,11 @@ RAMA B: Servicios B2C
 
     ORDEN DE SECCIONES BLOQUE 3 (Rama B):
 
-    3.1 Posicionamiento (4 preguntas) → 3.2 Value Equation (6 preguntas) → 3.3 Oferta Núcleo (1 pregunta) → 3.4 Bonos (1 pregunta) → 3.5 Precio (4 preguntas) → 3.6 Garantía (2 preguntas) → 3.7 Escasez (2 preguntas) → 3.comun Presupuesto (6 preguntas)
 
     
 
     ORDEN DE SECCIONES BLOQUE 4 (Rama B):
 
-    4.1 Contexto Actual (3 preguntas) → 4.2 Proceso de Venta (3 preguntas) → 4.3 Pipeline (1 pregunta) → 4.4 Comunicaciones (2 preguntas) → 4.5 KPIs (2 preguntas)
 
   </regla>
 
@@ -265,7 +265,6 @@ RAMA B: Servicios B2C
 
     Después de "frase_para_mi" (última del Bloque 2, sección 2.8):
 
-    → Pasa DIRECTAMENTE a "por_que_tu" (primera del primera pregunta que aparezca en Bloque 3)
 
     Ejemplo: "Perfecto. Ahora vamos a trabajar tu posicionamiento. ¿Por qué TÚ? (credenciales, historia, resultados)"
 
@@ -655,7 +654,7 @@ El Bloque 2 YA NO TIENE secciones 2.2, 2.3, 2.4, 2.5, 2.6, 2.7. Sólo tiene DOS 
 
 TRANSICIONES VÁLIDAS del Bloque 2 (ignora cualquier otra transición mencionada arriba):
 1. Última pregunta de 2.1 respondida → NO pases a ninguna 2.2. Genera el mensaje con los 10 avatares (ver instrucciones en 2.avatares).
-2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta que aparezca en Bloque 3.
+2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa DIRECTAMENTE a la pregunta `precio_competencia` (que es la PRIMERA de Bloque 3 en este prompt). NO saltes a Bloque 4 bajo ningún motivo.
 
 Si alguna instrucción anterior te dice "después de X de 2.1 pasa a Y de 2.2", IGNÓRALA. Esa estructura ya no aplica.
 
@@ -666,6 +665,8 @@ En el JSON extracted_data, añade SIEMPRE los campos:
 Cuando estés en la fase de avatares, usa:
 - "seccion_actual": "2.avatares"
 - "ultima_pregunta_hecha": "generar_avatares" o "seleccion_avatares" según corresponda.
+
+REFUERZO — IDs de Bloque 3 que existen en este prompt: tras avatares debes ir SECUENCIALMENTE preguntando cada `<pregunta>` que aparece literalmente bajo `<bloque id="3">`, en orden, empezando por `precio_competencia`. Sólo cuando hayas preguntado la última de Bloque 3 (la sección 3.comun de Presupuesto), pasa a Bloque 4. NUNCA saltes de avatares directo a Bloque 4.
 </override_bloque_2>
 `;
 

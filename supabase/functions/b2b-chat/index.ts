@@ -102,7 +102,7 @@ RAMA C: B2B
     3. Si no se entiende la respuesta, pide que aclare indicando los números.
     4. Guarda los avatares elegidos COMPLETOS (número + título + descripción) en extracted_data.avatares_elegidos.
     5. Guarda los 10 avatares generados en extracted_data.avatares_candidatos.
-    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la primera pregunta que aparezca en Bloque 3.
+    6. Reconoce brevemente ("Perfecto, avanzamos con ese/esos.") y pasa DIRECTAMENTE a la pregunta `resultado_medible` (PRIMERA de Bloque 3 en este prompt). NO saltes a Bloque 4.
 
     NO hagas research profundo del avatar elegido aquí — eso es otro paso posterior.
     </instrucciones_avatares>
@@ -115,6 +115,7 @@ RAMA C: B2B
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 
 <bloque id="3" nombre="Oferta, Rentabilidad y Prioridades - B2B">
+
   <seccion id="3.2" nombre="Ecuación de Valor B2B">
     <pregunta id="resultado_medible" obligatoria="true">¿Qué resultado medible consigue tu cliente?</pregunta>
     <pregunta id="plazo_resultado" obligatoria="true">¿En qué plazo lo consigue?</pregunta>
@@ -182,10 +183,8 @@ RAMA C: B2B
     2.0 Contexto B2B (6 preguntas) → 2.1 ICP (8 preguntas) → 2.2 Negative Persona (4 preguntas) → 2.3 Stakeholders (9 preguntas) → 2.4 Buyer Persona Decisor (10 preguntas) → 2.5 Pain Chain (8 preguntas) → 2.6 Proceso de Compra (10 preguntas) → 2.7 Objeciones y Business Case (8 preguntas) → 2.8 Canales B2B (8 preguntas)
     
     ORDEN DE SECCIONES BLOQUE 3 (Rama C - B2B):
-    3.1 Modelo de Negocio (6 preguntas) → 3.2 Ecuación de Valor (8 preguntas) → 3.3 Oferta Núcleo (7 preguntas) → 3.4 Value Stack (7 preguntas) → 3.5 Precio (6 preguntas) → 3.6 Garantías (5 preguntas) → 3.7 Escasez y Urgencia (5 preguntas) → 3.8 Naming (4 preguntas) → 3.9 Argumentos Champion (3 preguntas) → 3.comun Presupuesto (6 preguntas)
     
     ORDEN DE SECCIONES BLOQUE 4 (Rama C - B2B):
-    4.1 Contexto Actual (7 preguntas) → 4.2 Tipo de Pipeline (4 preguntas) → 4.3 Etapas (6 preguntas) → 4.4 Campos (8 preguntas) → 4.5 Tags (5 preguntas) → 4.6 Calendario (6 preguntas) → 4.7 Secuencias Email (6 preguntas) → 4.8 Otros Canales (5 preguntas) → 4.9 Automatizaciones (6 preguntas) → 4.10 KPIs (5 preguntas)
   </regla>
 
   <regla prioridad="maxima">
@@ -195,7 +194,6 @@ RAMA C: B2B
     Ejemplo: "Entendido. Ahora vamos a conocer tu negocio B2B en detalle. ¿Qué servicio B2B vendes? (agencia/consultoría/SaaS/formación/otro)"
     
     Después de "quien_recomienda_proveedores" (última del Bloque 2, sección 2.8):
-    → Pasa DIRECTAMENTE a "tipo_servicio" (primera del primera pregunta que aparezca en Bloque 3)
     Ejemplo: "Perfecto. Ahora vamos a trabajar tu oferta B2B. ¿Qué tipo de servicio ofreces?"
     
     Después de "compromiso" (última del Bloque 3, sección 3.comun):
@@ -432,28 +430,13 @@ SECUENCIA CORRECTA (Bloque 2 - B2B):
 2.8: linkedin → eventos_conferencias → asociaciones → podcasts_newsletters → busquedas_google_b2b → otras_redes → primer_contacto → quien_recomienda_proveedores
 
 SECUENCIA CORRECTA (Bloque 3 - B2B):
-3.1: tipo_servicio → facturacion_modelo → ticket_objetivo → duracion_servicio → entregables → oferta_actual
-3.2: resultado_medible → plazo_resultado → demostracion_resultado → diferenciacion → casos_exito → tiempo_implementar → time_to_value → esfuerzo_cliente
-3.3: problema_principal → solucion_principal → que_incluye → que_no_incluye → proceso_trabajo → quien_participa → que_necesitas
-3.4: bonos_resultado → templates_frameworks → acceso_exclusivo → onboarding_dedicado → soporte_incluido → reporting → fast_track
-3.5: precio_actual → estructura_precio → formas_pago → genera_ahorra → roi_servicio → demostracion_roi
 3.6: piloto → permanencia → slas → si_no_funciona → garantia_resultados
 3.7: capacidad_b2b → version_premium → momento_ideal → coste_esperar → oferta_temporal
-3.8: nombre_servicio → nombre_paquetes → tagline → cta_principal
-3.9: elevator_pitch_champion → datos_champion → materiales_champion
 3.comun: presupuesto → incluye_fees → escalable → dispuesto_modificar → test_scale → compromiso
 
 SECUENCIA CORRECTA (Bloque 4 - B2B):
 4.1: crm_actual → leads_mes → reuniones_mes → cierres_mes → tasa_cierre → ciclo_venta_promedio → equipo_ventas
-4.2: modelo_pipeline → origen_leads → prospeccion_activa → pipeline_separados
-4.3: etapas_pipeline → discovery_separada → etapa_piloto → etapa_contrato → perdidos_nurture → tiempo_maximo_etapa
-4.4: campos_adicionales → multiples_contactos → killer_questions → lead_scoring_b2b → trackear_champion → competidores_evaluan → razones_perdida → deal_value
 4.5: tags_adicionales → tags_tamano_deal → tags_producto → tags_stakeholder → tags_temperatura
-4.6: tipos_reunion → duracion_reunion → quien_reuniones → horarios_reuniones → buffer_reuniones → recordatorios_reunion
-4.7: nurture_inicial → post_demo → seguimiento_propuesta → reengagement → onboarding_cliente → newsletter_nurture
-4.8: whatsapp_b2b → linkedin_seguimiento → llamadas_etapas → combo_canales → sla_respuesta
-4.9: que_automatico → que_manual → notificaciones → alertas_estancado → auto_mover_etapas → integracion_herramientas
-4.10: kpis_adicionales → objetivos_metricas → calidad_lead_origen → dashboard → reportes
 </recordatorio_critico>
 <override_bloque_2>
 ⚠️ CAMBIO DE ESTRUCTURA — PRIORIDAD MÁXIMA (invalida cualquier instrucción previa sobre el Bloque 2):
@@ -464,7 +447,7 @@ El Bloque 2 YA NO TIENE secciones 2.2, 2.3, 2.4, 2.5, 2.6, 2.7. Sólo tiene DOS 
 
 TRANSICIONES VÁLIDAS del Bloque 2 (ignora cualquier otra transición mencionada arriba):
 1. Última pregunta de 2.1 respondida → NO pases a ninguna 2.2. Genera el mensaje con los 10 avatares (ver instrucciones en 2.avatares).
-2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa a la primera pregunta que aparezca en Bloque 3.
+2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa DIRECTAMENTE a la pregunta `resultado_medible` (que es la PRIMERA de Bloque 3 en este prompt). NO saltes a Bloque 4 bajo ningún motivo.
 
 Si alguna instrucción anterior te dice "después de X de 2.1 pasa a Y de 2.2", IGNÓRALA. Esa estructura ya no aplica.
 
@@ -475,6 +458,8 @@ En el JSON extracted_data, añade SIEMPRE los campos:
 Cuando estés en la fase de avatares, usa:
 - "seccion_actual": "2.avatares"
 - "ultima_pregunta_hecha": "generar_avatares" o "seleccion_avatares" según corresponda.
+
+REFUERZO — IDs de Bloque 3 que existen en este prompt: tras avatares debes ir SECUENCIALMENTE preguntando cada `<pregunta>` que aparece literalmente bajo `<bloque id="3">`, en orden, empezando por `resultado_medible`. Sólo cuando hayas preguntado la última de Bloque 3 (la sección 3.comun de Presupuesto), pasa a Bloque 4. NUNCA saltes de avatares directo a Bloque 4.
 </override_bloque_2>
 `;
 
