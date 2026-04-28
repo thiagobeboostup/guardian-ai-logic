@@ -687,7 +687,7 @@ interface ChatMessage {
 function cleanAIResponse(response: string): string {
   // Remove the extracted_data JSON block that the AI includes for internal tracking
   // This regex matches ```extracted_data followed by any JSON content until closing ```
-  const extractedDataRegex = /```(?:extracted_data|json)?\s*\n?\{[\s\S]*?(?:campos_extraidos|avatares_candidatos|avatares_elegidos|onboarding_completado)[\s\S]*?```/g;
+  const extractedDataRegex = /```(?:extracted_data|json)?\s*\n?\{[\s\S]*?(?:campos_extraidos|avatares_candidatos|avatares_elegidos|onboarding_completado)[\s\S]*?(?:```|$)/g;
   let cleaned = response.replace(extractedDataRegex, '');
   
   // Also remove any standalone JSON blocks that look like our metadata

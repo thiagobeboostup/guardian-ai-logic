@@ -4,7 +4,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const EXTRACTED_BLOCK = /```(?:extracted_data|json)?\s*(\{[\s\S]*?(?:campos_extraidos|avatares_candidatos|avatares_elegidos|onboarding_completado)[\s\S]*?\})\s*```/;
+const EXTRACTED_BLOCK = /```(?:extracted_data|json)?\s*(\{[\s\S]*?(?:campos_extraidos|avatares_candidatos|avatares_elegidos|onboarding_completado)[\s\S]*?\})\s*(?:```|$)/;
 
 export async function persistExtractedData(
   assistantMessage: string,
