@@ -150,19 +150,24 @@ serve(async (req) => {
       .maybeSingle();
 
     // Fetch the structured onboarding data extracted by the rama chat agent
+    // plus any admin overrides for the lead's display name / company.
     const { data: convData } = await supabase
       .from('conversations')
-      .select('extracted_data')
+      .select('extracted_data, nombre_cliente, nombre_empresa')
       .eq('id', conversationId)
       .maybeSingle();
 
     // Derive client + company names from the conversation so n8n can use
     // them as top-level fields without parsing the full extracted_data.
-    const { nombre_cliente, nombre_empresa } = extractNames(
+    // Admin overrides (set via OnboardingDetailDialog) win over the derived
+    // values so we never fight the human if they've cleaned up the names.
+    const derived = extractNames(
       convData?.extracted_data,
       messages || [],
       email,
     );
+    const nombre_cliente = (convData?.nombre_cliente as string | null) || derived.nombre_cliente;
+    const nombre_empresa = (convData?.nombre_empresa as string | null) || derived.nombre_empresa;
 
     console.log(`Enviando brief: email=${email}, empresa=${nombre_empresa || '-'}, cliente=${nombre_cliente || '-'}, categoria=${categoria}, messages=${messages?.length || 0}, opportunity_id=${emailData?.opportunity_id || 'none'}, extracted_data=${convData?.extracted_data ? 'yes' : 'no'}`);
 
