@@ -71,6 +71,20 @@ function extractNames(
   return { nombre_cliente, nombre_empresa };
 }
 
+// Slack channel names: lowercase, alphanumeric + hyphen + underscore, no
+// accents, max 80 chars. We also use this to derive a Drive-friendly
+// folder slug if the consumer wants one.
+function slackSlug(raw: string): string {
+  return (raw || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-{2,}/g, '-')
+    .slice(0, 80);
+}
+
 async function sendWithRetry(url: string, payload: Record<string, unknown>): Promise<{ success: boolean; status?: number; error?: string; attempts: number }> {
   let lastError = '';
   
@@ -167,7 +181,11 @@ serve(async (req) => {
       email,
     );
     const nombre_cliente = (convData?.nombre_cliente as string | null) || derived.nombre_cliente;
-    const nombre_empresa = (convData?.nombre_empresa as string | null) || derived.nombre_empresa;
+    const nombre_empresa_raw = (convData?.nombre_empresa as string | null) || derived.nombre_empresa;
+    // El nombre de la empresa se envía SIEMPRE normalizado (minúsculas, sin
+    // acentos, sin caracteres raros) para que sea válido como nombre de canal
+    // en Slack. La versión legible se conserva en nombreempresa_display.
+    const nombre_empresa = slackSlug(nombre_empresa_raw);
 
     console.log(`Enviando brief: email=${email}, empresa=${nombre_empresa || '-'}, cliente=${nombre_cliente || '-'}, categoria=${categoria}, messages=${messages?.length || 0}, opportunity_id=${emailData?.opportunity_id || 'none'}, extracted_data=${convData?.extracted_data ? 'yes' : 'no'}`);
 
@@ -175,9 +193,11 @@ serve(async (req) => {
       email,
       nombrecliente: nombre_cliente,
       nombreempresa: nombre_empresa,
+      nombreempresa_display: nombre_empresa_raw,
       // Aliases con guion bajo por compatibilidad con consumidores previos.
       nombre_cliente,
       nombre_empresa,
+      nombre_empresa_display: nombre_empresa_raw,
       conversationId,
       categoria,
       messages: (messages || []).map(m => ({
@@ -197,9 +217,11 @@ serve(async (req) => {
       email,
       nombrecliente: nombre_cliente,
       nombreempresa: nombre_empresa,
+      nombreempresa_display: nombre_empresa_raw,
       // Aliases con guion bajo por compatibilidad.
       nombre_cliente,
       nombre_empresa,
+      nombre_empresa_display: nombre_empresa_raw,
       conversationId,
       categoria,
       opportunity_id: emailData?.opportunity_id || null,
