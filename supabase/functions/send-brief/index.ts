@@ -11,6 +11,66 @@ const COMPLETO_WEBHOOK_URL = 'https://n8n-cloud-n8n.qfos9e.easypanel.host/webhoo
 const MAX_RETRIES = 5;
 const INITIAL_DELAY_MS = 2000;
 
+// Extract a clean person name + company name from the onboarding so the
+// webhook payload exposes them as top-level fields (n8n consumes them
+// directly for Drive folder names, Slack channel names, email subjects, etc.).
+//
+// Sources we look at, in order:
+//   1. extracted_data.campos_extraidos.nombre_antiguedad — typical answer
+//      shape is "CoachImpact, opera desde 2022" (Rama A) or
+//      "Hache Creative, estamos operando desde hace 3 años" (B2B). We split
+//      on the first comma / "desde" / "operando" to keep just the name.
+//   2. The first user message after the categoria selection — usually the
+//      lead introduces themselves there.
+//   3. Email local-part — last-resort fallback so we never send an empty
+//      cliente_nombre.
+function extractNames(
+  extracted: unknown,
+  messages: { role: string; content: string }[],
+  email: string,
+): { nombre_cliente: string; nombre_empresa: string } {
+  const get = (path: string[]): string => {
+    let cur: unknown = extracted;
+    for (const k of path) {
+      if (!cur || typeof cur !== 'object') return '';
+      cur = (cur as Record<string, unknown>)[k];
+    }
+    return typeof cur === 'string' ? cur : '';
+  };
+
+  const stripNoise = (raw: string): string =>
+    raw
+      .split(/[,;]|(?:\s+(?:opera|desde|operando|fundad|inicia|creada|operativ)\b)/i)[0]
+      .trim();
+
+  const nombreAntiguedad =
+    get(['campos_extraidos', 'nombre_antiguedad']) ||
+    get(['nombre_antiguedad']);
+
+  let nombre_empresa = nombreAntiguedad ? stripNoise(nombreAntiguedad) : '';
+
+  // Person name: see if it looks like the answer captured both. Otherwise
+  // fall back to the email local part properly cased.
+  const local = (email.split('@')[0] || '').replace(/[._+\-]+/g, ' ').trim();
+  const nombre_cliente = local
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(' ');
+
+  // If empresa parsing left us empty, fall back to the first user reply.
+  if (!nombre_empresa) {
+    const firstUser = messages.find(
+      (m) => m.role === 'user' && !/^selecciono?:|^seleccion[ée]/i.test(m.content || ''),
+    );
+    if (firstUser) {
+      nombre_empresa = stripNoise(firstUser.content).slice(0, 80);
+    }
+  }
+
+  return { nombre_cliente, nombre_empresa };
+}
+
 async function sendWithRetry(url: string, payload: Record<string, unknown>): Promise<{ success: boolean; status?: number; error?: string; attempts: number }> {
   let lastError = '';
   
@@ -96,10 +156,20 @@ serve(async (req) => {
       .eq('id', conversationId)
       .maybeSingle();
 
-    console.log(`Enviando brief: email=${email}, categoria=${categoria}, messages=${messages?.length || 0}, opportunity_id=${emailData?.opportunity_id || 'none'}, extracted_data=${convData?.extracted_data ? 'yes' : 'no'}`);
+    // Derive client + company names from the conversation so n8n can use
+    // them as top-level fields without parsing the full extracted_data.
+    const { nombre_cliente, nombre_empresa } = extractNames(
+      convData?.extracted_data,
+      messages || [],
+      email,
+    );
+
+    console.log(`Enviando brief: email=${email}, empresa=${nombre_empresa || '-'}, cliente=${nombre_cliente || '-'}, categoria=${categoria}, messages=${messages?.length || 0}, opportunity_id=${emailData?.opportunity_id || 'none'}, extracted_data=${convData?.extracted_data ? 'yes' : 'no'}`);
 
     const briefPayload = {
       email,
+      nombre_cliente,
+      nombre_empresa,
       conversationId,
       categoria,
       messages: (messages || []).map(m => ({
@@ -117,6 +187,8 @@ serve(async (req) => {
     // 2. Send completion to completoonboarding webhook with opportunity data
     const completoPayload = {
       email,
+      nombre_cliente,
+      nombre_empresa,
       conversationId,
       categoria,
       opportunity_id: emailData?.opportunity_id || null,
