@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Send, Download, Trash2, User, Bot } from 'lucide-react';
+import { Loader2, Send, Download, Trash2, User, Bot, Pencil, Check, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 export interface OnboardingRow {
@@ -42,26 +42,41 @@ interface OpportunityInfo {
   opportunity_data: Record<string, unknown> | null;
 }
 
+interface ClientInfo {
+  email: string;
+  categoria: string | null;
+  nombre_cliente: string | null;
+  nombre_empresa: string | null;
+}
+
 interface Props {
   onboarding: OnboardingRow | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDeleted?: () => void;
+  onUpdated?: () => void;
 }
 
-const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: Props) => {
+const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted, onUpdated }: Props) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [opportunity, setOpportunity] = useState<OpportunityInfo | null>(null);
+  const [client, setClient] = useState<ClientInfo | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [draft, setDraft] = useState<ClientInfo | null>(null);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
-    if (!open || !onboarding) return;
+    if (!open || !onboarding) {
+      setEditing(false);
+      return;
+    }
     const load = async () => {
       setLoading(true);
-      const [msgRes, oppRes] = await Promise.all([
+      const [msgRes, oppRes, convRes] = await Promise.all([
         supabase
           .from('messages')
           .select('id, role, content, created_at')
@@ -71,6 +86,11 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
           .from('allowed_emails')
           .select('opportunity_id, opportunity_data')
           .eq('email', onboarding.email.toLowerCase())
+          .maybeSingle(),
+        supabase
+          .from('conversations')
+          .select('email, categoria, nombre_cliente, nombre_empresa')
+          .eq('id', onboarding.id)
           .maybeSingle(),
       ]);
       if (msgRes.data) setMessages(msgRes.data);
@@ -82,6 +102,15 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
             }
           : null,
       );
+      const c: ClientInfo = {
+        email: convRes.data?.email ?? onboarding.email,
+        categoria: convRes.data?.categoria ?? onboarding.categoria,
+        nombre_cliente: (convRes.data?.nombre_cliente as string | null) ?? null,
+        nombre_empresa: (convRes.data?.nombre_empresa as string | null) ?? null,
+      };
+      setClient(c);
+      setDraft(c);
+      setEditing(false);
       setLoading(false);
     };
     load();
@@ -144,6 +173,49 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
     URL.revokeObjectURL(url);
   };
 
+  const handleSaveEdit = async () => {
+    if (!draft) return;
+    const trimmedEmail = draft.email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      toast({ title: 'Email inválido', variant: 'destructive' });
+      return;
+    }
+    setSavingEdit(true);
+    try {
+      const { error } = await supabase
+        .from('conversations')
+        .update({
+          email: trimmedEmail,
+          categoria: draft.categoria || null,
+          nombre_cliente: draft.nombre_cliente?.trim() || null,
+          nombre_empresa: draft.nombre_empresa?.trim() || null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', onboarding.id);
+      if (error) throw error;
+      const next: ClientInfo = {
+        email: trimmedEmail,
+        categoria: draft.categoria || null,
+        nombre_cliente: draft.nombre_cliente?.trim() || null,
+        nombre_empresa: draft.nombre_empresa?.trim() || null,
+      };
+      setClient(next);
+      setDraft(next);
+      setEditing(false);
+      toast({ title: 'Datos del cliente actualizados' });
+      onUpdated?.();
+    } catch (err) {
+      console.error(err);
+      toast({
+        title: 'No se pudo guardar',
+        description: 'Revisa permisos / conexión',
+        variant: 'destructive',
+      });
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const handleDelete = async () => {
     setDeleting(true);
     try {
@@ -173,9 +245,9 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 flex-wrap">
-              {onboarding.email}
-              {onboarding.categoria && (
-                <Badge variant="secondary">{onboarding.categoria}</Badge>
+              {client?.nombre_empresa || client?.email || onboarding.email}
+              {(client?.categoria || onboarding.categoria) && (
+                <Badge variant="secondary">{client?.categoria || onboarding.categoria}</Badge>
               )}
             </DialogTitle>
             <DialogDescription>
@@ -183,6 +255,61 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
               actividad: {new Date(onboarding.updated_at).toLocaleString('es-ES')}
             </DialogDescription>
           </DialogHeader>
+
+          {/* Editable client info */}
+          {client && (
+            <div className="bg-secondary/40 rounded-xl border border-border/50 p-3 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Datos del cliente
+                </span>
+                {editing ? (
+                  <div className="flex gap-1">
+                    <Button size="sm" variant="ghost" onClick={() => { setDraft(client); setEditing(false); }} disabled={savingEdit}>
+                      <X className="w-4 h-4" />
+                    </Button>
+                    <Button size="sm" onClick={handleSaveEdit} disabled={savingEdit}>
+                      {savingEdit ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4 mr-1" />}
+                      Guardar
+                    </Button>
+                  </div>
+                ) : (
+                  <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
+                    <Pencil className="w-3.5 h-3.5 mr-1" /> Editar
+                  </Button>
+                )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                <Field
+                  label="Email"
+                  value={editing ? draft?.email || '' : client.email}
+                  editing={editing}
+                  onChange={(v) => setDraft((d) => d && { ...d, email: v })}
+                  type="email"
+                />
+                <Field
+                  label="Categoría"
+                  value={editing ? draft?.categoria || '' : client.categoria || '—'}
+                  editing={editing}
+                  onChange={(v) => setDraft((d) => d && { ...d, categoria: v })}
+                />
+                <Field
+                  label="Nombre cliente"
+                  value={editing ? draft?.nombre_cliente || '' : client.nombre_cliente || <em className="text-muted-foreground">(auto)</em>}
+                  editing={editing}
+                  onChange={(v) => setDraft((d) => d && { ...d, nombre_cliente: v })}
+                  placeholder="Nombre persona (deja vacío para auto)"
+                />
+                <Field
+                  label="Empresa / Marca"
+                  value={editing ? draft?.nombre_empresa || '' : client.nombre_empresa || <em className="text-muted-foreground">(auto)</em>}
+                  editing={editing}
+                  onChange={(v) => setDraft((d) => d && { ...d, nombre_empresa: v })}
+                  placeholder="Empresa (deja vacío para auto)"
+                />
+              </div>
+            </div>
+          )}
 
           {/* Actions */}
           <div className="flex flex-wrap gap-2 border-b border-border/50 pb-3">
@@ -288,5 +415,33 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted }: P
     </>
   );
 };
+
+interface FieldProps {
+  label: string;
+  value: React.ReactNode;
+  editing: boolean;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  type?: string;
+}
+
+const Field = ({ label, value, editing, onChange, placeholder, type = 'text' }: FieldProps) => (
+  <label className="flex flex-col gap-1">
+    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      {label}
+    </span>
+    {editing ? (
+      <input
+        type={type}
+        value={typeof value === 'string' ? value : ''}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="bg-background border border-border rounded-md px-2 py-1.5 text-sm focus:outline-none focus:border-primary/50"
+      />
+    ) : (
+      <span className="text-sm text-foreground">{value}</span>
+    )}
+  </label>
+);
 
 export default OnboardingDetailDialog;
