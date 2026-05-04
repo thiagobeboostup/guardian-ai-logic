@@ -173,6 +173,9 @@ serve(async (req) => {
 
     const briefPayload = {
       email,
+      nombrecliente: nombre_cliente,
+      nombreempresa: nombre_empresa,
+      // Aliases con guion bajo por compatibilidad con consumidores previos.
       nombre_cliente,
       nombre_empresa,
       conversationId,
@@ -192,6 +195,9 @@ serve(async (req) => {
     // 2. Send completion to completoonboarding webhook with opportunity data
     const completoPayload = {
       email,
+      nombrecliente: nombre_cliente,
+      nombreempresa: nombre_empresa,
+      // Aliases con guion bajo por compatibilidad.
       nombre_cliente,
       nombre_empresa,
       conversationId,
