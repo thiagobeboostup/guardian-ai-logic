@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Send, Download, Trash2, User, Bot, Pencil, Check, X } from 'lucide-react';
+import { Loader2, Send, Download, Trash2, User, Bot, Pencil, Check, X, Bell } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 export interface OnboardingRow {
@@ -66,6 +66,7 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted, onU
   const [draft, setDraft] = useState<ClientInfo | null>(null);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
+  const [sendingAlerta, setSendingAlerta] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -138,6 +139,31 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted, onU
       toast({ title: 'Error al reenviar', variant: 'destructive' });
     } finally {
       setResending(false);
+    }
+  };
+
+  const handleSendAlerta = async () => {
+    setSendingAlerta(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('send-alerta', {
+        body: {
+          email: client?.email || onboarding.email,
+          conversationId: onboarding.id,
+        },
+      });
+      if (error) throw error;
+      toast({
+        title: data?.success ? 'Alerta enviada' : 'Alerta con error',
+        description: data?.success
+          ? `→ ${client?.nombre_cliente || data?.payload?.nombrecliente || ''}`.trim()
+          : data?.error || 'Revisa logs de send-alerta',
+        variant: data?.success ? 'default' : 'destructive',
+      });
+    } catch (err) {
+      console.error(err);
+      toast({ title: 'No se pudo enviar la alerta', variant: 'destructive' });
+    } finally {
+      setSendingAlerta(false);
     }
   };
 
@@ -320,6 +346,20 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted, onU
                 <Send className="w-4 h-4 mr-2" />
               )}
               Reenviar al webhook
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleSendAlerta}
+              disabled={sendingAlerta}
+              className="border-amber-500/40 text-amber-600 hover:text-amber-700 hover:bg-amber-500/10 dark:text-amber-400 dark:hover:text-amber-300"
+            >
+              {sendingAlerta ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Bell className="w-4 h-4 mr-2" />
+              )}
+              Enviar alerta
             </Button>
             <Button size="sm" variant="outline" onClick={() => handleDownload('json')}>
               <Download className="w-4 h-4 mr-2" /> JSON
