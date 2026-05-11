@@ -795,9 +795,6 @@ const OnboardingWidget = () => {
                 <label className="block text-sm font-medium text-foreground mb-1.5">
                   ¿Cuál es el nombre de tu empresa?
                 </label>
-                <p className="text-xs text-muted-foreground mb-2">
-                  Se guarda en minúsculas y sin espacios (los reemplazamos por guiones).
-                </p>
                 <input
                   type="text"
                   value={companyNameInput}
