@@ -51,6 +51,7 @@ const OnboardingWidget = () => {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [selectedCategoria, setSelectedCategoria] = useState<string | null>(null);
   const [pendingBusinessType, setPendingBusinessType] = useState<typeof businessTypes[0] | null>(null);
+  const [companyNameInput, setCompanyNameInput] = useState('');
   const [avatarSelection, setAvatarSelection] = useState<Set<number>>(new Set());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollToBottom = () => {
@@ -433,6 +434,18 @@ const OnboardingWidget = () => {
     description: 'Productos físicos online',
     icon: ShoppingBag
   }];
+  // Normaliza un nombre de empresa a un slug válido para Slack:
+  // minúsculas, sin acentos, sin caracteres raros, espacios → guiones.
+  const normalizeEmpresa = (raw: string): string =>
+    (raw || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .replace(/-{2,}/g, '-')
+      .slice(0, 80);
+
   const handleSelectBusinessType = (businessType: typeof businessTypes[0]) => {
     if (!conversationId) return;
     setPendingBusinessType(businessType);
@@ -442,16 +455,32 @@ const OnboardingWidget = () => {
   const handleConfirmSelection = async (confirmed: boolean) => {
     if (!confirmed || !pendingBusinessType) {
       setPendingBusinessType(null);
+      setCompanyNameInput('');
       setChatState('READY_TO_START');
       return;
     }
 
     const businessType = pendingBusinessType;
+    const empresaSlug = normalizeEmpresa(companyNameInput);
     setPendingBusinessType(null);
-    
+
     const categoria = `${businessType.letter}) ${businessType.label}`;
     setSelectedCategoria(categoria);
     await saveCategoria(conversationId!, categoria);
+
+    // Persistimos el nombre normalizado de la empresa para que send-brief
+    // y send-alerta lo usen como nombreempresa en los webhooks.
+    if (empresaSlug && conversationId) {
+      try {
+        await supabase
+          .from('conversations')
+          .update({ nombre_empresa: empresaSlug })
+          .eq('id', conversationId);
+      } catch (err) {
+        console.error('Error saving nombre_empresa:', err);
+      }
+    }
+    setCompanyNameInput('');
     const initialContent = `Seleccioné: ${businessType.label}`;
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -759,7 +788,31 @@ const OnboardingWidget = () => {
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
             <span className="ml-2 text-muted-foreground">Cargando historial...</span>
           </div> : isConfirmingSelection && pendingBusinessType ? <div className="flex-1 flex flex-col items-center justify-center py-6 px-4">
-            <div className="text-center max-w-md">
+            <div className="text-center max-w-md w-full">
+              <div className="text-left mb-6">
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  ¿Cuál es el nombre de tu empresa?
+                </label>
+                <p className="text-xs text-muted-foreground mb-2">
+                  Se guarda en minúsculas y sin espacios (los reemplazamos por guiones).
+                </p>
+                <input
+                  type="text"
+                  value={companyNameInput}
+                  onChange={(e) => setCompanyNameInput(e.target.value)}
+                  placeholder="ej: mi-empresa"
+                  autoFocus
+                  className="w-full bg-secondary/80 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-secondary transition-all duration-200"
+                />
+                {companyNameInput && (
+                  <p className="text-xs text-muted-foreground mt-1.5">
+                    Se enviará como:{' '}
+                    <span className="font-mono text-primary">
+                      {normalizeEmpresa(companyNameInput) || '—'}
+                    </span>
+                  </p>
+                )}
+              </div>
               <h3 className="text-lg font-medium text-foreground mb-3">
                 ¿Estás seguro que tu negocio es un <span className="text-primary">{pendingBusinessType.label}</span>?
               </h3>
@@ -775,7 +828,8 @@ const OnboardingWidget = () => {
                 </button>
                 <button
                   onClick={() => handleConfirmSelection(true)}
-                  className="px-6 py-3 bg-primary hover:bg-primary/90 rounded-xl text-primary-foreground font-medium transition-all duration-200"
+                  disabled={!normalizeEmpresa(companyNameInput)}
+                  className="px-6 py-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed rounded-xl text-primary-foreground font-medium transition-all duration-200"
                 >
                   Sí, continuar
                 </button>
