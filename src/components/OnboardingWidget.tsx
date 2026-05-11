@@ -781,7 +781,9 @@ const OnboardingWidget = () => {
       </header>
 
       {/* Progress bar - only show when chat has started */}
-      {messages.length > 0 && !isLoadingHistory && <OnboardingProgress userMessageCount={userMessageCount} />}
+      {messages.length > 0 && !isLoadingHistory && (
+        <OnboardingProgress userMessageCount={userMessageCount} categoria={selectedCategoria} />
+      )}
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {isLoadingHistory ? <div className="flex items-center justify-center py-8">
