@@ -803,14 +803,6 @@ const OnboardingWidget = () => {
                   autoFocus
                   className="w-full bg-secondary/80 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-secondary transition-all duration-200"
                 />
-                {companyNameInput && (
-                  <p className="text-xs text-muted-foreground mt-1.5">
-                    Se enviará como:{' '}
-                    <span className="font-mono text-primary">
-                      {normalizeEmpresa(companyNameInput) || '—'}
-                    </span>
-                  </p>
-                )}
               </div>
               <h3 className="text-lg font-medium text-foreground mb-3">
                 ¿Estás seguro que tu negocio es un <span className="text-primary">{pendingBusinessType.label}</span>?
