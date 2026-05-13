@@ -167,9 +167,26 @@ serve(async (req) => {
     // plus any admin overrides for the lead's display name / company.
     const { data: convData } = await supabase
       .from('conversations')
-      .select('extracted_data, nombre_cliente, nombre_empresa')
+      .select('extracted_data, nombre_cliente, nombre_empresa, kpis')
       .eq('id', conversationId)
       .maybeSingle();
+
+    // Dispara compute-kpis (Negocio Local) — refresca los cálculos antes de
+    // mandar al webhook. Fail-silent: si rompe seguimos con los KPIs
+    // cacheados (o sin ellos) en vez de bloquear el brief.
+    let kpis = convData?.kpis ?? null;
+    if (categoria && /negocio\s*local|^d\)/i.test(categoria)) {
+      try {
+        const { data: kpiRes } = await supabase.functions.invoke('compute-kpis', {
+          body: { conversationId },
+        });
+        if (kpiRes?.ok && kpiRes?.kpis) {
+          kpis = kpiRes.kpis;
+        }
+      } catch (e) {
+        console.warn('compute-kpis fallback:', e);
+      }
+    }
 
     // Derive client + company names from the conversation so n8n can use
     // them as top-level fields without parsing the full extracted_data.
@@ -206,6 +223,7 @@ serve(async (req) => {
         timestamp: m.created_at,
       })),
       extracted_data: convData?.extracted_data || null,
+      kpis: kpis || null,
       completedAt: new Date().toISOString(),
     };
 
@@ -227,6 +245,7 @@ serve(async (req) => {
       opportunity_id: emailData?.opportunity_id || null,
       opportunity_data: emailData?.opportunity_data || null,
       extracted_data: convData?.extracted_data || null,
+      kpis: kpis || null,
       completedAt: new Date().toISOString(),
     };
 

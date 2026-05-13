@@ -49,6 +49,25 @@ interface ClientInfo {
   nombre_empresa: string | null;
 }
 
+interface KpisRow {
+  modelo: 'A' | 'B' | 'C' | null;
+  ticket: number | null;
+  ltv: number | null;
+  cac_max: number | null;
+  conversion_total: number | null;
+  cpl_max: number | null;
+  ticket_mensualizado: number | null;
+  clientes_nuevos_necesarios: number | null;
+  leads_necesarios: number | null;
+  leads_comprables: number | null;
+  gap_leads: number | null;
+  cobertura_pct: number | null;
+  capacidad_excedida: boolean;
+  warnings: string[];
+  missing: string[];
+  computed_at?: string;
+}
+
 interface Props {
   onboarding: OnboardingRow | null;
   open: boolean;
@@ -61,6 +80,8 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted, onU
   const [messages, setMessages] = useState<Message[]>([]);
   const [opportunity, setOpportunity] = useState<OpportunityInfo | null>(null);
   const [client, setClient] = useState<ClientInfo | null>(null);
+  const [kpis, setKpis] = useState<KpisRow | null>(null);
+  const [computingKpis, setComputingKpis] = useState(false);
   const [editing, setEditing] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
   const [draft, setDraft] = useState<ClientInfo | null>(null);
@@ -90,7 +111,7 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted, onU
           .maybeSingle(),
         supabase
           .from('conversations')
-          .select('email, categoria, nombre_cliente, nombre_empresa')
+          .select('email, categoria, nombre_cliente, nombre_empresa, kpis')
           .eq('id', onboarding.id)
           .maybeSingle(),
       ]);
@@ -111,6 +132,7 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted, onU
       };
       setClient(c);
       setDraft(c);
+      setKpis((convRes.data?.kpis as KpisRow | null) ?? null);
       setEditing(false);
       setLoading(false);
     };
@@ -239,6 +261,27 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted, onU
       });
     } finally {
       setSavingEdit(false);
+    }
+  };
+
+  const handleComputeKpis = async () => {
+    setComputingKpis(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('compute-kpis', {
+        body: { conversationId: onboarding.id },
+      });
+      if (error) throw error;
+      if (data?.ok && data?.kpis) {
+        setKpis(data.kpis as KpisRow);
+        toast({ title: 'KPIs recalculados' });
+      } else {
+        toast({ title: 'compute-kpis falló', variant: 'destructive' });
+      }
+    } catch (err) {
+      console.error(err);
+      toast({ title: 'Error al calcular KPIs', variant: 'destructive' });
+    } finally {
+      setComputingKpis(false);
     }
   };
 
@@ -377,6 +420,15 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted, onU
             </Button>
           </div>
 
+          {/* KPIs panel — solo si es Negocio Local */}
+          {client?.categoria && /negocio\s*local|^d\)/i.test(client.categoria) && (
+            <KpisPanel
+              kpis={kpis}
+              onRecompute={handleComputeKpis}
+              computing={computingKpis}
+            />
+          )}
+
           {/* Opportunity info */}
           {opportunity?.opportunity_id && (
             <div className="bg-secondary/50 rounded-lg p-3 text-sm border border-border/50">
@@ -482,6 +534,121 @@ const Field = ({ label, value, editing, onChange, placeholder, type = 'text' }: 
       <span className="text-sm text-foreground">{value}</span>
     )}
   </label>
+);
+
+const fmtEuro = (n: number | null | undefined) =>
+  n === null || n === undefined ? '—' : new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+const fmtPct = (n: number | null | undefined) =>
+  n === null || n === undefined ? '—' : `${(n * 100).toFixed(1)}%`;
+const fmtNum = (n: number | null | undefined) => (n === null || n === undefined ? '—' : Math.round(n).toLocaleString('es-ES'));
+
+const KpisPanel = ({
+  kpis,
+  onRecompute,
+  computing,
+}: {
+  kpis: KpisRow | null;
+  onRecompute: () => void;
+  computing: boolean;
+}) => {
+  const hasData = kpis && (kpis.ltv !== null || kpis.leads_necesarios !== null);
+  return (
+    <div className="bg-secondary/40 rounded-xl border border-border/50 p-4">
+      <div className="flex items-center justify-between mb-3">
+        <div>
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground/90">
+            KPIs (Negocio Local)
+          </h3>
+          {kpis?.computed_at && (
+            <p className="text-[10px] text-muted-foreground mt-0.5">
+              Calculado: {new Date(kpis.computed_at).toLocaleString('es-ES')}
+            </p>
+          )}
+        </div>
+        <Button size="sm" variant="outline" onClick={onRecompute} disabled={computing}>
+          {computing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Recalcular'}
+        </Button>
+      </div>
+
+      {!hasData ? (
+        <p className="text-xs text-muted-foreground py-2">
+          Sin KPIs todavía. Click en <strong>Recalcular</strong> para procesar el onboarding (necesita modelo de cobro, precio, permanencia, ratios de embudo y facturación).
+        </p>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+            <KpiCell label="Modelo de cobro" value={kpis!.modelo ? `Tipo ${kpis!.modelo}` : '—'} />
+            <KpiCell label="Ticket" value={fmtEuro(kpis!.ticket)} />
+            <KpiCell label="Ticket mensualizado" value={fmtEuro(kpis!.ticket_mensualizado)} />
+            <KpiCell label="LTV" value={fmtEuro(kpis!.ltv)} highlight />
+            <KpiCell label="CAC máximo" value={fmtEuro(kpis!.cac_max)} />
+            <KpiCell label="CPL máximo" value={fmtEuro(kpis!.cpl_max)} />
+            <KpiCell label="Conversión total" value={fmtPct(kpis!.conversion_total)} />
+            <KpiCell label="Clientes nuevos / mes" value={fmtNum(kpis!.clientes_nuevos_necesarios)} />
+            <KpiCell label="Leads necesarios / mes" value={fmtNum(kpis!.leads_necesarios)} highlight />
+            <KpiCell label="Leads comprables" value={fmtNum(kpis!.leads_comprables)} />
+            <KpiCell
+              label="Gap"
+              value={kpis!.gap_leads === null ? '—' : kpis!.gap_leads <= 0 ? 'Cubierto ✓' : `${fmtNum(kpis!.gap_leads)} leads faltan`}
+              tone={kpis!.gap_leads !== null && kpis!.gap_leads > 0 ? 'warn' : 'ok'}
+            />
+            <KpiCell
+              label="Cobertura presupuesto"
+              value={kpis!.cobertura_pct === null ? '—' : `${kpis!.cobertura_pct.toFixed(0)}%`}
+              tone={kpis!.cobertura_pct !== null && kpis!.cobertura_pct < 80 ? 'warn' : 'ok'}
+            />
+          </div>
+
+          {(kpis!.warnings?.length > 0 || kpis!.missing?.length > 0) && (
+            <div className="mt-3 space-y-1">
+              {kpis!.missing?.length > 0 && (
+                <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                  Datos faltantes: {kpis!.missing.join(', ')}
+                </p>
+              )}
+              {kpis!.warnings?.map((w, i) => (
+                <p key={i} className="text-[11px] text-amber-600 dark:text-amber-400">
+                  ⚠ {w}
+                </p>
+              ))}
+              {kpis!.capacidad_excedida && (
+                <p className="text-[11px] text-destructive">
+                  ⚠ Capacidad máxima por debajo de clientes necesarios — revisar objetivo o ampliar capacidad.
+                </p>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+const KpiCell = ({
+  label,
+  value,
+  highlight,
+  tone,
+}: {
+  label: string;
+  value: React.ReactNode;
+  highlight?: boolean;
+  tone?: 'ok' | 'warn';
+}) => (
+  <div
+    className={`rounded-lg px-3 py-2 border ${
+      tone === 'warn'
+        ? 'bg-amber-500/10 border-amber-500/30'
+        : tone === 'ok'
+          ? 'bg-emerald-500/10 border-emerald-500/30'
+          : highlight
+            ? 'bg-primary/10 border-primary/30'
+            : 'bg-background/70 border-border/50'
+    }`}
+  >
+    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+    <p className={`text-sm font-medium ${highlight ? 'text-primary' : 'text-foreground'}`}>{value}</p>
+  </div>
 );
 
 export default OnboardingDetailDialog;
