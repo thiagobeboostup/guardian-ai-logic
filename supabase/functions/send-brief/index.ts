@@ -175,7 +175,7 @@ serve(async (req) => {
     // mandar al webhook. Fail-silent: si rompe seguimos con los KPIs
     // cacheados (o sin ellos) en vez de bloquear el brief.
     let kpis = convData?.kpis ?? null;
-    if (categoria && /negocio\s*local|^d\)/i.test(categoria)) {
+    if (categoria && /negocio\s*local|^d\)|servicios\s*b2c|^b\)/i.test(categoria)) {
       try {
         const { data: kpiRes } = await supabase.functions.invoke('compute-kpis', {
           body: { conversationId },
