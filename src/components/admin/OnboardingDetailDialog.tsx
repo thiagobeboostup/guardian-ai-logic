@@ -420,8 +420,8 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted, onU
             </Button>
           </div>
 
-          {/* KPIs panel — Negocio Local + Servicios B2C */}
-          {client?.categoria && /negocio\s*local|^d\)|servicios\s*b2c|^b\)/i.test(client.categoria) && (
+          {/* KPIs panel — Negocio Local + Servicios B2C + Marca Personal */}
+          {client?.categoria && /negocio\s*local|^d\)|servicios\s*b2c|^b\)|marca\s*personal|infoproductor|^a\)/i.test(client.categoria) && (
             <KpisPanel
               kpis={kpis}
               onRecompute={handleComputeKpis}

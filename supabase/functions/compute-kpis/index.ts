@@ -78,7 +78,7 @@ function parseModelo(raw: unknown): "A" | "B" | "C" | null {
 // ─── Cálculos ────────────────────────────────────────────────────────────
 
 interface KpiResult {
-  rama: "negocio_local" | "b2c" | null;
+  rama: "negocio_local" | "b2c" | "marca_personal" | null;
   modelo: string | null;
   ticket: number | null;
   ltv: number | null;
@@ -260,6 +260,126 @@ function computeB2C(fields: Record<string, unknown>): KpiResult {
   };
 }
 
+function detectMPFormat(fields: Record<string, unknown>): "A" | "B" | "C" | "D" | "E" | "F" | null {
+  const s = String(fields.formato_producto || "").toUpperCase();
+  const first = s.match(/\b([ABCDEF])\b/);
+  if (first) return first[1] as "A" | "B" | "C" | "D" | "E" | "F";
+  if (/curso\s*grabado|hotmart|teachable|skool/i.test(s)) return "A";
+  if (/mentor[ií]a\s*grupal|mastermind|grupal/i.test(s)) return "B";
+  if (/1\s*a\s*1|individual|coaching\s*ejecutivo/i.test(s)) return "C";
+  if (/membership|comunidad|cuota/i.test(s)) return "D";
+  if (/done.?for.?you|agencia|servicio\s*premium/i.test(s)) return "E";
+  if (/h[ií]brido/i.test(s)) return "F";
+  return null;
+}
+
+function parseMonths(rawIn: unknown): number | null {
+  const s = String(rawIn || "").toLowerCase();
+  const m = s.match(/(\d+(?:[.,]\d+)?)\s*mes/);
+  if (m) return Number(m[1].replace(",", "."));
+  return parseNumber(rawIn);
+}
+
+function computeMarcaPersonal(fields: Record<string, unknown>): KpiResult {
+  const warnings: string[] = [];
+  const missing: string[] = [];
+
+  const formato = detectMPFormat(fields);
+  if (!formato) missing.push("formato_producto");
+
+  const ticket = parseNumber(fields.precio_producto);
+  if (ticket === null) missing.push("precio_producto");
+
+  // P14 (upsell_recurrencia) significa cosas distintas según formato:
+  //   A/B: % de upsell.    D: meses permanencia.    C/E: % repetición.
+  let ltv: number | null = null;
+  let ticket_mensualizado: number | null = null;
+
+  if (formato === "A" || formato === "B" || formato === "F") {
+    const tasaUpsell = parsePercent(fields.upsell_recurrencia);
+    if (tasaUpsell === null) missing.push("upsell_recurrencia");
+    const repe = tasaUpsell ?? 0;
+    if (ticket !== null) {
+      ltv = ticket * (1 + repe);
+      ticket_mensualizado = ltv / 12;
+    }
+  } else if (formato === "D") {
+    const meses = parseMonths(fields.upsell_recurrencia);
+    if (meses === null) missing.push("upsell_recurrencia");
+    if (ticket !== null && meses !== null) {
+      ltv = ticket * meses;
+      ticket_mensualizado = ticket;
+    }
+  } else if (formato === "C" || formato === "E") {
+    const tasaRepe = parsePercent(fields.upsell_recurrencia);
+    if (tasaRepe === null) missing.push("upsell_recurrencia");
+    const repe = tasaRepe ?? 0;
+    if (ticket !== null) {
+      ltv = ticket * (1 + repe);
+      // Distribución estimada en 3 meses (paquete típico de mentoría)
+      ticket_mensualizado = ticket / 3;
+    }
+  }
+
+  const cac_max = ltv !== null ? ltv * 0.3 : null;
+
+  // Conversión: dato de P26 o default 3%
+  let conversion_total = parsePercent(fields.conversion_lead_cliente);
+  if (conversion_total === null) {
+    conversion_total = 0.03;
+    warnings.push("Sin dato propio de conversión: estimación conservadora 3% (típica infoproductos)");
+  }
+
+  const cpl_max = cac_max !== null && conversion_total > 0 ? cac_max * conversion_total : null;
+
+  const fact_actual = parseNumber(fields.facturacion_actual);
+  const fact_objetivo = parseNumber(fields.facturacion_objetivo);
+  if (fact_actual === null) missing.push("facturacion_actual");
+  if (fact_objetivo === null) missing.push("facturacion_objetivo");
+
+  let ventas_necesarias: number | null = null;
+  if (fact_actual !== null && fact_objetivo !== null && ticket !== null && ticket > 0) {
+    const gap = Math.max(fact_objetivo - fact_actual, 0);
+    ventas_necesarias = Math.ceil(gap / ticket);
+  }
+
+  let leads_necesarios: number | null = null;
+  if (ventas_necesarias !== null && conversion_total > 0) {
+    leads_necesarios = Math.ceil(ventas_necesarias / conversion_total);
+  }
+
+  const presupuesto = parseNumber(fields.inversion_publicitaria);
+  let leads_comprables: number | null = null;
+  let gap_leads: number | null = null;
+  let cobertura_pct: number | null = null;
+  if (presupuesto !== null && cpl_max !== null && cpl_max > 0) {
+    leads_comprables = Math.floor(presupuesto / cpl_max);
+    if (leads_necesarios !== null) {
+      gap_leads = leads_necesarios - leads_comprables;
+      cobertura_pct = Math.min((leads_comprables / Math.max(leads_necesarios, 1)) * 100, 100);
+    }
+  }
+
+  return {
+    rama: "marca_personal",
+    modelo: formato,
+    ticket: ticket !== null ? Math.round(ticket * 100) / 100 : null,
+    ltv: ltv !== null ? Math.round(ltv * 100) / 100 : null,
+    cac_max: cac_max !== null ? Math.round(cac_max * 100) / 100 : null,
+    conversion_total: Math.round(conversion_total * 10000) / 10000,
+    cpl_max: cpl_max !== null ? Math.round(cpl_max * 100) / 100 : null,
+    ticket_mensualizado: ticket_mensualizado !== null ? Math.round(ticket_mensualizado * 100) / 100 : null,
+    clientes_nuevos_necesarios: ventas_necesarias,
+    leads_necesarios,
+    leads_comprables,
+    gap_leads,
+    cobertura_pct: cobertura_pct !== null ? Math.round(cobertura_pct * 10) / 10 : null,
+    capacidad_excedida: false,
+    warnings,
+    missing,
+  };
+}
+
 function computeNegocioLocal(extracted: Record<string, unknown>): KpiResult {
   const fields = (extracted?.campos_extraidos ?? {}) as Record<string, unknown>;
   const warnings: string[] = [];
@@ -401,6 +521,9 @@ function compute(extracted: Record<string, unknown>, categoria: string | null): 
   }
   if (/servicios\s*b2c|^b\)/i.test(cat)) {
     return computeB2C(fields);
+  }
+  if (/marca\s*personal|infoproductor|^a\)/i.test(cat)) {
+    return computeMarcaPersonal(fields);
   }
 
   return {
