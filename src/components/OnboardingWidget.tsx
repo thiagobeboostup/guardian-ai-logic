@@ -245,16 +245,27 @@ const OnboardingWidget = () => {
   };
 
   const isOnboardingCompleted = (responseText: string): boolean => {
-    // Multiple detection patterns for maximum reliability
+    // El bloque extracted_data se strippea server-side antes de llegar acá,
+    // así que la detección no puede depender únicamente del JSON. Combinamos
+    // varias huellas naturales del mensaje de cierre que los prompts ramas
+    // emiten ("Hemos completado el onboarding ... El equipo analizará todo
+    // esto ... ¡Gracias por tu tiempo!"). Cualquier match dispara send-brief.
     const patterns = [
+      // JSON crudo, por si llegara a no haberse strippado en alguna rama.
       /["']?onboarding_completado["']?\s*:\s*true/i,
-      /onboarding.completado/i,
-      /\bonboarding completado\b/i,
-      /hemos terminado.*onboarding/i,
-      /onboarding.*finalizado/i,
+      // Variantes de "(hemos|he|se ha) (completado|terminado|finalizado) el onboarding".
+      /\b(?:hemos|he|se\s+ha|hemos\s+terminado|completamos)\s+(?:completad[oa]|terminad[oa]|finalizad[oa])\s+(?:el\s+|todo\s+el\s+)?onboarding\b/i,
+      // Orden inverso: "onboarding (de tu marca|de tu negocio) ... completado".
+      /\bonboarding\b[^.\n]{0,80}\b(?:completad[oa]|terminad[oa]|finalizad[oa])\b/i,
+      /\b(?:completad[oa]|terminad[oa]|finalizad[oa])\s+(?:el\s+|todo\s+el\s+|tu\s+)?onboarding\b/i,
+      // Frases-firma del mensaje de cierre, presentes en los 5 ramas.
+      /el\s+equipo\s+(?:analizar[aá]|revisar[aá]|preparar[aá])/i,
+      /preparar[aá]\s+(?:una\s+)?propuesta\s+personalizada/i,
+      /¡?gracias\s+por\s+tu\s+tiempo!?/i,
+      // Versión vieja por compatibilidad.
       /todas las preguntas.*completadas/i,
     ];
-    return patterns.some(p => p.test(responseText));
+    return patterns.some((p) => p.test(responseText));
   };
 
   const sendBriefToWebhook = async () => {
