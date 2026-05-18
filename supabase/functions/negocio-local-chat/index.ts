@@ -112,7 +112,6 @@ C) PAGO ÚNICO — paga una vez por un servicio completo (ej: reforma, instalaci
 3. De cada 10 que agendan, ¿cuántos se presentan?
 4. De cada 10 que se presentan, ¿cuántos se hacen clientes?
 Responde con 4 números entre 0 y 10. (ej: "8, 5, 9, 6" o "contacto 8/10, agendan 5/10, vienen 9/10, cierran 6/10")</pregunta>
-    <pregunta id="tasa_resena" obligatoria="true">De cada 10 clientes que tienes, ¿cuántos te dejan reseña en Google? (número entre 0 y 10)</pregunta>
     <pregunta id="capacidad_maxima" obligatoria="true">¿Cuántos clientes nuevos puedes atender al mes como máximo sin que baje la calidad del servicio? (ej: "50 nuevos al mes")</pregunta>
     <pregunta id="facturacion_actual" obligatoria="true">¿Cuánto facturas al mes actualmente? Aproximado en euros.</pregunta>
     <pregunta id="facturacion_objetivo" obligatoria="true">¿Cuánto quieres facturar al mes? Objetivo realista a 6-12 meses.</pregunta>
@@ -196,7 +195,7 @@ Marca onboarding_completado: true.
 1. Última pregunta de 2.1 (proceso_venta) respondida → genera el mensaje con los 10 avatares (instrucciones en 2.avatares).
 2. Lead responde con su selección (1 o 2 avatares) → guarda en extracted_data y pasa DIRECTAMENTE a la pregunta \`canales_captacion\` (PRIMERA de Bloque 3). NUNCA saltes a notas_adicionales ni al cierre directo.
 
-REFUERZO — Bloque 3 tiene 9 preguntas en orden: canales_captacion → inversion_publicitaria → leads_mes → embudo_de_cada_10 → tasa_resena → capacidad_maxima → facturacion_actual → facturacion_objetivo → notas_adicionales. Recién después del último cerrás.
+REFUERZO — Bloque 3 tiene 8 preguntas en orden: canales_captacion → inversion_publicitaria → leads_mes → embudo_de_cada_10 → capacidad_maxima → facturacion_actual → facturacion_objetivo → notas_adicionales. Sólo después del último cierras.
 </override_bloque_2>
 `;
 

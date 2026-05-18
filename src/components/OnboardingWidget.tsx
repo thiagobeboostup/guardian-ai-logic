@@ -644,6 +644,19 @@ const OnboardingWidget = () => {
 
   // Count user messages for progress calculation
   const userMessageCount = useMemo(() => messages.filter(m => m.role === 'user').length, [messages]);
+
+  // Detecta si el onboarding ya cerró según el último mensaje del agente
+  // para mostrar el botón final "He finalizado mi onboarding".
+  const isFinished = useMemo(() => {
+    const lastAssistant = [...messages].reverse().find(m => m.role === 'assistant');
+    return lastAssistant ? isOnboardingCompleted(lastAssistant.content) : false;
+  }, [messages]);
+  const [finishedConfirmed, setFinishedConfirmed] = useState(false);
+
+  const handleFinishConfirm = async () => {
+    setFinishedConfirmed(true);
+    await sendBriefToWebhook();
+  };
   if (widgetState === 'LOGIN') {
     return <div className="flex flex-col h-full min-h-[400px] bg-background">
         <header className="flex items-center justify-center py-6 border-b border-border/50">
@@ -969,14 +982,34 @@ const OnboardingWidget = () => {
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="p-3 border-t border-border/50">
-        <div className="flex items-center gap-2">
-          <input type="text" value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyPress} disabled={isInputDisabled} placeholder={isInputDisabled ? 'Esperando respuesta...' : 'Escribe tu mensaje...'} className="flex-1 bg-secondary/80 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-secondary transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm" />
-          <button onClick={handleSend} disabled={!input.trim() || isInputDisabled} className="p-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed rounded-xl transition-all duration-200">
-            <Send className="w-4 h-4 text-primary-foreground" />
-          </button>
+      {isFinished && widgetState === 'CHAT' && (
+        <div className="p-3 border-t border-border/50 bg-emerald-500/5">
+          {finishedConfirmed ? (
+            <div className="flex items-center justify-center gap-2 py-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
+              <ArrowRight className="w-4 h-4" /> ¡Onboarding enviado al equipo!
+            </div>
+          ) : (
+            <button
+              onClick={handleFinishConfirm}
+              className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-xl px-4 py-3 transition-all duration-200"
+            >
+              He finalizado mi onboarding
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
         </div>
-      </div>
+      )}
+
+      {!isFinished && (
+        <div className="p-3 border-t border-border/50">
+          <div className="flex items-center gap-2">
+            <input type="text" value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyPress} disabled={isInputDisabled} placeholder={isInputDisabled ? 'Esperando respuesta...' : 'Escribe tu mensaje...'} className="flex-1 bg-secondary/80 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-secondary transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm" />
+            <button onClick={handleSend} disabled={!input.trim() || isInputDisabled} className="p-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed rounded-xl transition-all duration-200">
+              <Send className="w-4 h-4 text-primary-foreground" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>;
 };
 export default OnboardingWidget;
