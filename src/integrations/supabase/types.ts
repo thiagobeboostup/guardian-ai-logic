@@ -43,21 +43,33 @@ export type Database = {
           categoria: string | null
           created_at: string
           email: string
+          extracted_data: Json | null
           id: string
+          kpis: Json | null
+          nombre_cliente: string | null
+          nombre_empresa: string | null
           updated_at: string
         }
         Insert: {
           categoria?: string | null
           created_at?: string
           email: string
+          extracted_data?: Json | null
           id?: string
+          kpis?: Json | null
+          nombre_cliente?: string | null
+          nombre_empresa?: string | null
           updated_at?: string
         }
         Update: {
           categoria?: string | null
           created_at?: string
           email?: string
+          extracted_data?: Json | null
           id?: string
+          kpis?: Json | null
+          nombre_cliente?: string | null
+          nombre_empresa?: string | null
           updated_at?: string
         }
         Relationships: []
