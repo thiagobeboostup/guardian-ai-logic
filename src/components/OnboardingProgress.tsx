@@ -8,11 +8,14 @@ interface OnboardingProgressProps {
 // Total approximate de mensajes-usuario por rama tras los trims:
 //   B1 + B2.1 + selección avatar + B3 + B4. Sirve para llenar la barra
 //   proporcional al avance real (preguntas trimmed = no 100% más con 100 msgs).
+// Total aproximado de mensajes-usuario por rama (incluye apertura, selección
+// de rama y todas las preguntas que quedan tras los trims). Lo afinamos a la
+// realidad observada para que la barra refleje el avance verdadero.
 const TOTAL_BY_RAMA: Record<string, number> = {
-  rama_a: 33,
-  b2c: 31,
+  rama_a: 30,
+  b2c: 29,
   b2b: 40,
-  local: 53,
+  local: 26,
   ecommerce: 81,
 };
 
