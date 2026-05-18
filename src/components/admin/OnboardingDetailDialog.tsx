@@ -132,7 +132,7 @@ const OnboardingDetailDialog = ({ onboarding, open, onOpenChange, onDeleted, onU
       };
       setClient(c);
       setDraft(c);
-      setKpis((convRes.data?.kpis as KpisRow | null) ?? null);
+      setKpis((convRes.data?.kpis as unknown as KpisRow | null) ?? null);
       setEditing(false);
       setLoading(false);
     };
