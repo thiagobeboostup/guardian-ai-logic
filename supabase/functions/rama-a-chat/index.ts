@@ -121,6 +121,7 @@ C) HÍBRIDO — siempre abierto + lanzamientos puntuales para acelerar ventas.</
     <pregunta id="conversion_lead_cliente" obligatoria="true">De esos leads, ¿cuántos acaban comprando? Piensa en los últimos 3 meses o tu último lanzamiento. (ej: "De 500 registrados al webinar compraron 15 → un 3%" / "De 100 leads al mes cierro 5 → un 5%" / "No tengo dato, es mi primer lanzamiento")</pregunta>
     <pregunta id="facturacion_actual" obligatoria="true">¿Cuánto facturas al mes actualmente con este producto? Si es nuevo pon 0. Si tienes facturación de otros productos, menciónalo. (ej: "3000 €/mes con este programa + 1500 €/mes de mi curso anterior")</pregunta>
     <pregunta id="facturacion_objetivo" obligatoria="true">¿Cuánto quieres facturar al mes con este producto? Objetivo realista a 6-12 meses.</pregunta>
+    <pregunta id="capacidad_maxima" obligatoria="true">¿Cuántos alumnos o clientes nuevos puedes atender al mes como máximo sin que baje la calidad? Piensa en tu tiempo, tu equipo y tu formato. (ej: "Yo solo en 1a1, máximo 8 clientes simultáneos" / "Curso grabado, capacidad ilimitada — puedo poner sin tope" / "Mastermind grupal de 30 plazas por cohorte, 2 cohortes/año")</pregunta>
     <pregunta id="notas_adicionales" obligatoria="false" permite_na="true">¿Algo más que debamos saber? Fechas de lanzamiento previstas, restricciones de marca, competidores directos, experiencia previa con campañas, planes a corto plazo… Si no, di "nada más".</pregunta>
   </seccion>
 </bloque>
@@ -198,7 +199,7 @@ Marca onboarding_completado: true.
 1. Última pregunta de 2.1 (diferencial) respondida → genera el mensaje con los 10 avatares (instrucciones en 2.avatares).
 2. Lead responde con su selección → guarda en extracted_data y pasa DIRECTAMENTE a \`canales_captacion\` (PRIMERA de Bloque 3). NUNCA saltes a notas_adicionales ni al cierre directo.
 
-REFUERZO — Bloque 3 tiene 7 preguntas en orden: canales_captacion → inversion_publicitaria → leads_mes → conversion_lead_cliente → facturacion_actual → facturacion_objetivo → notas_adicionales. Recién después del último cerrás.
+REFUERZO — Bloque 3 tiene 8 preguntas en orden: canales_captacion → inversion_publicitaria → leads_mes → conversion_lead_cliente → facturacion_actual → facturacion_objetivo → capacidad_maxima → notas_adicionales. Sólo después del último cierras.
 </override_bloque_2>
 `;
 
