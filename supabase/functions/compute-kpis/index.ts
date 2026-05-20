@@ -360,6 +360,25 @@ function computeMarcaPersonal(fields: Record<string, unknown>): KpiResult {
     }
   }
 
+  // Capacidad — relevante sobre todo para formatos con techo natural
+  // (C mentoría 1a1, E servicio premium, B mentoría grupal cohorte).
+  // Si el formato es A (curso) o D (membership) la capacidad suele ser
+  // ilimitada y este chequeo no aplica.
+  const capacidadRaw = String(fields.capacidad_maxima || "").toLowerCase();
+  const capacidad = /ilimitad|sin tope|sin l[ií]mite/.test(capacidadRaw)
+    ? Number.POSITIVE_INFINITY
+    : parseNumber(fields.capacidad_maxima);
+  const capacidad_excedida =
+    capacidad !== null &&
+    Number.isFinite(capacidad) &&
+    ventas_necesarias !== null &&
+    ventas_necesarias > capacidad;
+  if (capacidad_excedida) {
+    warnings.push(
+      `Capacidad máxima (${capacidad}) menor que ventas necesarias (${ventas_necesarias}). Sube precio, amplía equipo o ajusta objetivo.`,
+    );
+  }
+
   return {
     rama: "marca_personal",
     modelo: formato,
@@ -374,7 +393,7 @@ function computeMarcaPersonal(fields: Record<string, unknown>): KpiResult {
     leads_comprables,
     gap_leads,
     cobertura_pct: cobertura_pct !== null ? Math.round(cobertura_pct * 10) / 10 : null,
-    capacidad_excedida: false,
+    capacidad_excedida,
     warnings,
     missing,
   };
