@@ -49,6 +49,12 @@ const OnboardingWidget = () => {
   const [input, setInput] = useState('');
   const [chatState, setChatState] = useState<ChatState>('LOADING_HISTORY');
   const [conversationId, setConversationId] = useState<string | null>(null);
+  // Lock anti-duplicado: una vez que send-brief responde OK para esta
+  // conversación, bloqueamos cualquier nueva invocación (auto-detect en
+  // mensajes posteriores, botón manual, etc.). Si falla, no lockeamos
+  // para permitir un reintento manual.
+  const briefSentRef = useRef<Set<string>>(new Set());
+  const briefInFlightRef = useRef<Set<string>>(new Set());
   const [selectedCategoria, setSelectedCategoria] = useState<string | null>(null);
   const [pendingBusinessType, setPendingBusinessType] = useState<typeof businessTypes[0] | null>(null);
   const [companyNameInput, setCompanyNameInput] = useState('');
@@ -270,6 +276,15 @@ const OnboardingWidget = () => {
 
   const sendBriefToWebhook = async () => {
     if (!conversationId) return;
+    if (briefSentRef.current.has(conversationId)) {
+      console.log('Brief ya enviado para esta conversación, skip.');
+      return;
+    }
+    if (briefInFlightRef.current.has(conversationId)) {
+      console.log('Brief en vuelo para esta conversación, skip.');
+      return;
+    }
+    briefInFlightRef.current.add(conversationId);
     try {
       console.log('Enviando brief via Edge Function send-brief...');
       const { data, error } = await supabase.functions.invoke('send-brief', {
@@ -281,36 +296,26 @@ const OnboardingWidget = () => {
       });
       if (error) {
         console.error('Error en send-brief:', error);
-        // Fallback: retry once more after 5s
-        setTimeout(async () => {
-          try {
-            console.log('Reintentando send-brief (fallback)...');
-            await supabase.functions.invoke('send-brief', {
-              body: {
-                email: email.trim().toLowerCase(),
-                conversationId,
-                categoria: selectedCategoria,
-              }
-            });
-            console.log('Brief enviado en reintento fallback');
-          } catch (retryErr) {
-            console.error('Fallo definitivo enviando brief:', retryErr);
-          }
-        }, 5000);
+        // No retry automático: el botón "He finalizado" cumple ese rol si
+        // el usuario quiere reintentar. Liberamos el flag para no bloquear.
         return;
       }
       console.log('Brief enviado exitosamente:', data);
+      briefSentRef.current.add(conversationId);
     } catch (error) {
       console.error('Error enviando brief al webhook:', error);
+    } finally {
+      briefInFlightRef.current.delete(conversationId);
     }
   };
 
   const checkAndSendBriefWebhook = async (_allMessages: Message[], responseText: string) => {
-    if (isOnboardingCompleted(responseText)) {
-      console.log('Onboarding completado detectado!');
-      // Small delay to ensure the last message is saved in DB first
-      setTimeout(() => sendBriefToWebhook(), 2000);
-    }
+    if (!isOnboardingCompleted(responseText)) return;
+    if (conversationId && briefSentRef.current.has(conversationId)) return;
+    console.log('Onboarding completado detectado!');
+    // Pequeño delay para que el último mensaje termine de persistirse
+    // antes de que send-brief lea la conversación.
+    setTimeout(() => sendBriefToWebhook(), 2000);
   };
 
   const sendToWebhook = async (message: string, categoria: string | null): Promise<string> => {
