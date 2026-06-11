@@ -244,6 +244,77 @@ const FormOnboarding = () => {
         }),
   });
 
+  // Resumen legible para que el informe de n8n (Claude) tenga contenido
+  // bien estructurado en vez de un JSON crudo.
+  const buildReadableSummary = (): string => {
+    if (tipoNegocio !== 'Servicios') {
+      return [
+        'ONBOARDING POR FORMULARIO — DATOS DE CONTACTO',
+        `Tipo de negocio: ${tipoNegocio}`,
+        `Nombre: ${otros.nombre}`,
+        `Email: ${otros.email}`,
+        `Teléfono: ${otros.tel}`,
+        `Negocio: ${otros.empresa || 'N/A'}`,
+        '',
+        'Este tipo de negocio recibe su cuestionario específico por separado.',
+      ].join('\n');
+    }
+    const canalesTxt = canales
+      .filter((c) => c.checked)
+      .sort((a, b) => a.posicion - b.posicion)
+      .map((c) => `${c.posicion}º ${c.canal === 'Otro' ? `Otro: ${canalOtro}` : c.canal}`)
+      .join(' · ');
+    const serviciosTxt = servicios
+      .map((s, i) => [
+        `--- Servicio #${i + 1}: ${s.nombre} ---`,
+        `Qué resuelve: ${s.definicion}`,
+        `Precio/ticket: ${s.precio}`,
+        `Oferta irresistible: ${s.ofertaIrresistible}`,
+        s.inversionMes && `Inversión/mes: ${s.inversionMes} €`,
+        s.leadsMes && `Leads/mes: ${s.leadsMes}`,
+        s.clientesMes && `Clientes/mes: ${s.clientesMes}`,
+      ].filter(Boolean).join('\n'))
+      .join('\n\n');
+    const pasosTxt = pasos.map((p, i) => `Paso ${i + 1} · ${p.nombre}: ${p.descripcion}`).join('\n');
+    return [
+      'ONBOARDING POR FORMULARIO',
+      `Tipo: ${tipoNegocio} — ${servicioLugar}${servicioMercado ? ` — ${servicioMercado}` : ''}`,
+      '',
+      '=== BLOQUE 1 · TU NEGOCIO ===',
+      `Empresa: ${negocio.empresaNombre}`,
+      `Email: ${negocio.email}`,
+      `Web: ${negocio.web || 'N/A'}`,
+      `Redes sociales: ${negocio.rrss || 'N/A'}`,
+      `Años en activo: ${negocio.anios} · Equipo: ${negocio.equipo} personas · Sedes: ${negocio.sedes || 'N/A'}`,
+      `Localización: ${negocio.localizacion}`,
+      `Departamentos: ${negocio.deptos || 'N/A'}`,
+      `Actividad: ${negocio.actividad}`,
+      `Cobertura de servicio: ${negocio.cobertura}`,
+      `Diferenciador: ${negocio.diferenciador}`,
+      '',
+      '=== BLOQUE 2 · CLIENTE IDEAL ===',
+      `Género: ${cliente.genero} · Edad: ${cliente.edad}`,
+      `Problema/necesidad: ${cliente.problema}`,
+      `Momento en que buscan: ${cliente.momento || 'N/A'}`,
+      `Objeciones habituales: ${cliente.objeciones}`,
+      `Clientes que NO quiere: ${cliente.no}`,
+      '',
+      '=== BLOQUE 3 · SERVICIOS ===',
+      `Datos globales — Inversión ads: ${globales.inversion || 'N/A'} €/mes · Leads: ${globales.leads || 'N/A'}/mes · Clientes: ${globales.clientes || 'N/A'}/mes`,
+      '',
+      serviciosTxt,
+      '',
+      '=== BLOQUE 4 · PROCESO DE VENTA ===',
+      `Canales (ordenados): ${canalesTxt}`,
+      `Tiempo de decisión de compra: ${tiempoDecision}`,
+      'Proceso paso a paso:',
+      pasosTxt,
+      '',
+      '=== BLOQUE 5 · PRESUPUESTO ===',
+      `Presupuesto publicidad online: ${presupuesto}`,
+    ].join('\n');
+  };
+
   const handleSubmit = async () => {
     if (!validateStep()) return;
     setSubmitting(true);
@@ -267,7 +338,7 @@ const FormOnboarding = () => {
       if (convErr || !conv) throw convErr || new Error('No se pudo crear la conversación');
 
       await supabase.from('messages').insert([
-        { conversation_id: conv.id, role: 'user', content: `[ONBOARDING POR FORMULARIO]\n${JSON.stringify(payload, null, 2)}` },
+        { conversation_id: conv.id, role: 'user', content: buildReadableSummary() },
         { conversation_id: conv.id, role: 'assistant', content: 'Onboarding completado vía formulario. onboarding_completado: true' },
       ]);
 
