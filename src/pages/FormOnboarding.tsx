@@ -178,14 +178,14 @@ const FormOnboarding = () => {
     if (step === 'proceso') {
       if (!canales.some((c) => c.checked)) bad.canales = true;
       if (!tiempoDecision) bad.tiempoDecision = true;
-      if (pasos.length === 0) bad.pasos = true;
+      if (pasos.length < 2) bad.pasos = true;
       pasos.forEach((p, i) => {
         if (!p.nombre.trim()) bad[`paso_${i}_nombre`] = true;
         if (!p.descripcion.trim()) bad[`paso_${i}_desc`] = true;
       });
     }
     if (step === 'cierre') {
-      if (!presupuesto.trim()) bad.presupuesto = true;
+      if (!presupuesto.trim() || isNaN(Number(presupuesto)) || Number(presupuesto) < 0) bad.presupuesto = true;
     }
     setErrors(bad);
     if (Object.keys(bad).length > 0 && cardRef.current) {
@@ -285,7 +285,7 @@ const FormOnboarding = () => {
       `Email: ${negocio.email}`,
       `Web: ${negocio.web || 'N/A'}`,
       `Redes sociales: ${negocio.rrss || 'N/A'}`,
-      `Años en activo: ${negocio.anios} · Equipo: ${negocio.equipo} personas · Sedes: ${negocio.sedes || 'N/A'}`,
+      `Años ofreciendo el servicio: ${negocio.anios} · Equipo: ${negocio.equipo} personas · Sedes: ${negocio.sedes || 'N/A'}`,
       `Localización: ${negocio.localizacion}`,
       `Departamentos: ${negocio.deptos || 'N/A'}`,
       `Actividad: ${negocio.actividad}`,
@@ -521,7 +521,7 @@ const FormOnboarding = () => {
               </Field>
               <Hint>Lo dividimos en datos concretos para que no se te escape nada. Cuanto mejor te conozcamos, mejor afinamos la estrategia.</Hint>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <Field label="Años en activo" required bad={errors.anios}>
+                <Field label="Años ofreciendo este servicio" required bad={errors.anios}>
                   <input type="number" min={0} className={inputCls(errors.anios)} value={negocio.anios} onChange={(e) => setNegocio({ ...negocio, anios: e.target.value })} />
                 </Field>
                 <Field label="Nº personas en el equipo" required bad={errors.equipo}>
@@ -559,7 +559,6 @@ const FormOnboarding = () => {
                     <option value="">Selecciona…</option>
                     <option>Mayoritariamente hombres</option>
                     <option>Mayoritariamente mujeres</option>
-                    <option>Ambos por igual</option>
                   </select>
                 </Field>
                 <Field label="Rango de edad" required bad={errors.edad}>
@@ -685,27 +684,35 @@ const FormOnboarding = () => {
 
               <Field label="Explícanos tu proceso de venta" required bad={errors.pasos} hint='Describe el recorrido de un lead paso a paso. Ej.: Paso 1 · Nuevo Lead → "Entra por la landing y se registra en el CRM". Paso 2 · Llamada → "Lo llamamos en menos de 24h"…'>
                 <div className="space-y-4">
-                  {pasos.map((p, i) => (
-                    <div key={i} className="animate-in fade-in slide-in-from-bottom-3 rounded-xl border border-border bg-background p-4 shadow-sm duration-300">
-                      <div className="mb-3 flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-primary">Paso {i + 1}</span>
-                        <button type="button" onClick={() => setPasos(pasos.filter((_, j) => j !== i))} className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition-all hover:border-destructive hover:text-destructive active:scale-95">
-                          <Trash2 className="mr-1 inline h-3 w-3" /> Eliminar
-                        </button>
+                  {pasos.map((p, i) => {
+                    const locked = i === 0; // Paso 1 fijo, no editable ni eliminable
+                    return (
+                      <div key={i} className={`animate-in fade-in slide-in-from-bottom-3 rounded-xl border bg-background p-4 shadow-sm duration-300 ${locked ? 'border-primary/30 bg-primary/[0.03]' : 'border-border'}`}>
+                        <div className="mb-3 flex items-center justify-between">
+                          <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                            Paso {i + 1}{locked && ' · fijo'}
+                          </span>
+                          {!locked && (
+                            <button type="button" onClick={() => setPasos(pasos.filter((_, j) => j !== i))} className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition-all hover:border-destructive hover:text-destructive active:scale-95">
+                              <Trash2 className="mr-1 inline h-3 w-3" /> Eliminar
+                            </button>
+                          )}
+                        </div>
+                        <Field label="Nombre del paso" required={!locked} bad={errors[`paso_${i}_nombre`]}>
+                          <input placeholder="Ej.: Nuevo Lead" disabled={locked} className={`${inputCls(errors[`paso_${i}_nombre`])} ${locked ? 'cursor-not-allowed opacity-70' : ''}`} value={p.nombre} onChange={(e) => setPasos(pasos.map((x, j) => j === i ? { ...x, nombre: e.target.value } : x))} />
+                        </Field>
+                        <Field label="Descripción" required={!locked} bad={errors[`paso_${i}_desc`]}>
+                          <textarea rows={2} placeholder="¿Qué ocurre en este paso y quién interviene?" disabled={locked} className={`${inputCls(errors[`paso_${i}_desc`])} ${locked ? 'cursor-not-allowed opacity-70' : ''}`} value={p.descripcion} onChange={(e) => setPasos(pasos.map((x, j) => j === i ? { ...x, descripcion: e.target.value } : x))} />
+                        </Field>
                       </div>
-                      <Field label="Nombre del paso" required bad={errors[`paso_${i}_nombre`]}>
-                        <input placeholder="Ej.: Nuevo Lead" className={inputCls(errors[`paso_${i}_nombre`])} value={p.nombre} onChange={(e) => setPasos(pasos.map((x, j) => j === i ? { ...x, nombre: e.target.value } : x))} />
-                      </Field>
-                      <Field label="Descripción" required bad={errors[`paso_${i}_desc`]}>
-                        <textarea rows={2} placeholder="¿Qué ocurre en este paso y quién interviene?" className={inputCls(errors[`paso_${i}_desc`])} value={p.descripcion} onChange={(e) => setPasos(pasos.map((x, j) => j === i ? { ...x, descripcion: e.target.value } : x))} />
-                      </Field>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 <button type="button" onClick={() => setPasos([...pasos, { nombre: '', descripcion: '' }])}
                   className="mt-3 w-full rounded-xl border-2 border-dashed border-primary/50 bg-primary/5 px-4 py-3.5 text-sm font-semibold transition-all duration-200 hover:border-primary hover:bg-primary/15 active:scale-[0.99]">
                   <Plus className="mr-1 inline h-4 w-4" /> Añadir paso
                 </button>
+                {errors.pasos && <ErrMsg msg="El proceso de venta necesita al menos 2 pasos (el Paso 1 ya está fijo, añade al menos uno más)." />}
               </Field>
               <Nav onBack={back} onNext={next} />
             </Card>
@@ -713,8 +720,8 @@ const FormOnboarding = () => {
 
           {step === 'cierre' && (
             <Card eyebrow="Bloque 5 de 5" title="Presupuesto" sub="Último paso. Ya casi está.">
-              <Field label="Presupuesto que quieres destinar a publicidad online" required bad={errors.presupuesto} hint="Inversión mensual en medios (lo que pagas a Meta/Google), sin contar honorarios. Si tienes un rango, dínoslo.">
-                <input autoFocus placeholder="Ej.: 1.500 €/mes (o 1.000-2.000 €/mes)" className={inputCls(errors.presupuesto)} value={presupuesto} onChange={(e) => setPresupuesto(e.target.value)} />
+              <Field label="Presupuesto mensual para publicidad online (€)" required bad={errors.presupuesto} hint="Inversión mensual en medios (lo que pagas a Meta/Google), sin contar honorarios. Indica una cifra en euros.">
+                <input autoFocus type="number" min={0} step={50} inputMode="numeric" placeholder="Ej.: 1500" className={inputCls(errors.presupuesto)} value={presupuesto} onChange={(e) => setPresupuesto(e.target.value)} />
               </Field>
               <Nav onBack={back} onNext={handleSubmit} nextLabel={submitting ? 'Enviando…' : 'Enviar onboarding ✓'} loading={submitting} />
               {submitError && <ErrMsg msg={submitError} />}
