@@ -10,7 +10,7 @@ import { ArrowLeft, ArrowRight, Check, CloudUpload, Loader2, Plus, Sparkles, Tra
 
 // ─── Tipos ────────────────────────────────────────────────────────────────
 
-type StepKey = 'tipo' | 'otros' | 'negocio' | 'cliente' | 'servicios' | 'proceso' | 'cierre' | 'gracias';
+type StepKey = 'email' | 'tipo' | 'otros' | 'negocio' | 'cliente' | 'servicios' | 'proceso' | 'cierre' | 'gracias';
 
 interface Servicio {
   nombre: string;
@@ -35,13 +35,13 @@ const CANALES_BASE = [
 ];
 
 const STEP_NAMES: Record<StepKey, string> = {
-  tipo: 'Tipo de negocio', otros: 'Tus datos', negocio: 'Tu negocio',
+  email: 'Empecemos', tipo: 'Tipo de negocio', otros: 'Tus datos', negocio: 'Tu negocio',
   cliente: 'Cliente ideal', servicios: 'Servicios', proceso: 'Proceso de venta',
   cierre: 'Presupuesto', gracias: 'Completado',
 };
 
-const FLOW_SERVICIOS: StepKey[] = ['tipo', 'negocio', 'cliente', 'servicios', 'proceso', 'cierre', 'gracias'];
-const FLOW_OTROS: StepKey[] = ['tipo', 'otros', 'gracias'];
+const FLOW_SERVICIOS: StepKey[] = ['email', 'tipo', 'negocio', 'cliente', 'servicios', 'proceso', 'cierre', 'gracias'];
+const FLOW_OTROS: StepKey[] = ['email', 'tipo', 'otros', 'gracias'];
 
 const DRAFT_KEY = 'bbu-form-onboarding-draft-v1';
 
@@ -51,9 +51,10 @@ const FormOnboarding = () => {
   const [tipoNegocio, setTipoNegocio] = useState('');
   const [servicioLugar, setServicioLugar] = useState('');
   const [servicioMercado, setServicioMercado] = useState('');
-  const [otros, setOtros] = useState({ nombre: '', email: '', tel: '', empresa: '' });
+  const [emailStart, setEmailStart] = useState('');
+  const [otros, setOtros] = useState({ nombre: '', tel: '', empresa: '' });
   const [negocio, setNegocio] = useState({
-    empresaNombre: '', email: '', web: '', rrss: '',
+    empresaNombre: '', web: '', rrss: '',
     anios: '', equipo: '', sedes: '', localizacion: '', deptos: '',
     actividad: '', cobertura: '', diferenciador: '',
   });
@@ -101,6 +102,7 @@ const FormOnboarding = () => {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (raw) {
         const d = JSON.parse(raw);
+        if (d.emailStart) setEmailStart(d.emailStart);
         if (d.tipoNegocio) setTipoNegocio(d.tipoNegocio);
         if (d.servicioLugar) setServicioLugar(d.servicioLugar);
         if (d.servicioMercado) setServicioMercado(d.servicioMercado);
@@ -127,18 +129,21 @@ const FormOnboarding = () => {
     const t = setTimeout(() => {
       try {
         localStorage.setItem(DRAFT_KEY, JSON.stringify({
-          tipoNegocio, servicioLugar, servicioMercado, otros, negocio, cliente,
+          emailStart, tipoNegocio, servicioLugar, servicioMercado, otros, negocio, cliente,
           globales, servicios, canales, canalOtro, tiempoDecision, pasos, presupuesto, idx,
         }));
         setSavedAt(Date.now());
       } catch { /* storage lleno: ignorar */ }
     }, 600);
     return () => clearTimeout(t);
-  }, [tipoNegocio, servicioLugar, servicioMercado, otros, negocio, cliente, globales, servicios, canales, canalOtro, tiempoDecision, pasos, presupuesto, idx, step]);
+  }, [emailStart, tipoNegocio, servicioLugar, servicioMercado, otros, negocio, cliente, globales, servicios, canales, canalOtro, tiempoDecision, pasos, presupuesto, idx, step]);
 
   // ── Validación ──
   const validateStep = (): boolean => {
     const bad: Record<string, boolean> = {};
+    if (step === 'email') {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailStart)) bad.emailStart = true;
+    }
     if (step === 'tipo') {
       if (!tipoNegocio) bad.tipoNegocio = true;
       if (tipoNegocio === 'Servicios' && !servicioLugar) bad.servicioLugar = true;
@@ -146,12 +151,10 @@ const FormOnboarding = () => {
     }
     if (step === 'otros') {
       if (!otros.nombre.trim()) bad.otrosNombre = true;
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(otros.email)) bad.otrosEmail = true;
       if (!otros.tel.trim()) bad.otrosTel = true;
     }
     if (step === 'negocio') {
       if (!negocio.empresaNombre.trim()) bad.empresaNombre = true;
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(negocio.email)) bad.email = true;
       if (!negocio.anios.trim()) bad.anios = true;
       if (!negocio.equipo.trim()) bad.equipo = true;
       if (!negocio.localizacion.trim()) bad.localizacion = true;
@@ -222,7 +225,7 @@ const FormOnboarding = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, idx, tipoNegocio, servicioLugar, servicioMercado, negocio, cliente, servicios, canales, tiempoDecision, pasos, presupuesto, submitting]);
+  }, [step, idx, emailStart, tipoNegocio, servicioLugar, servicioMercado, negocio, cliente, servicios, canales, tiempoDecision, pasos, presupuesto, submitting]);
 
   // Auto-advance del router cuando la selección está completa
   const autoAdvance = (delay = 350) => setTimeout(() => { setDirection('fwd'); setErrors({}); setIdx((i) => Math.min(i + 1, flow.length - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }, delay);
@@ -252,7 +255,7 @@ const FormOnboarding = () => {
         'ONBOARDING POR FORMULARIO — DATOS DE CONTACTO',
         `Tipo de negocio: ${tipoNegocio}`,
         `Nombre: ${otros.nombre}`,
-        `Email: ${otros.email}`,
+        `Email: ${emailStart}`,
         `Teléfono: ${otros.tel}`,
         `Negocio: ${otros.empresa || 'N/A'}`,
         '',
@@ -282,7 +285,7 @@ const FormOnboarding = () => {
       '',
       '=== BLOQUE 1 · TU NEGOCIO ===',
       `Empresa: ${negocio.empresaNombre}`,
-      `Email: ${negocio.email}`,
+      `Email: ${emailStart}`,
       `Web: ${negocio.web || 'N/A'}`,
       `Redes sociales: ${negocio.rrss || 'N/A'}`,
       `Años ofreciendo el servicio: ${negocio.anios} · Equipo: ${negocio.equipo} personas · Sedes: ${negocio.sedes || 'N/A'}`,
@@ -321,7 +324,7 @@ const FormOnboarding = () => {
     setSubmitError('');
     try {
       const payload = collect();
-      const email = (tipoNegocio === 'Servicios' ? negocio.email : otros.email).trim().toLowerCase();
+      const email = emailStart.trim().toLowerCase();
       const empresa = tipoNegocio === 'Servicios' ? negocio.empresaNombre : otros.empresa;
 
       const { data: conv, error: convErr } = await supabase
@@ -439,6 +442,22 @@ const FormOnboarding = () => {
         {/* Card con animación por step */}
         <div key={step} ref={cardRef} className={anim}>
 
+          {step === 'email' && (
+            <Card eyebrow="Empecemos" title="¿Cuál es tu email?" sub="Lo usaremos para enviarte tu propuesta y mantenerte al tanto.">
+              <Field label="Email" required bad={errors.emailStart}>
+                <input
+                  autoFocus
+                  type="email"
+                  placeholder="tu@email.com"
+                  className={inputCls(errors.emailStart)}
+                  value={emailStart}
+                  onChange={(e) => setEmailStart(e.target.value)}
+                />
+              </Field>
+              <Nav onNext={next} />
+            </Card>
+          )}
+
           {step === 'tipo' && (
             <Card eyebrow="Para empezar" title="¿Qué tipo de negocio tienes?" sub="Esto nos ayuda a hacerte las preguntas correctas.">
               <div className="space-y-3">
@@ -488,9 +507,6 @@ const FormOnboarding = () => {
                 <Field label="Nombre y apellidos" required bad={errors.otrosNombre}>
                   <input autoFocus className={inputCls(errors.otrosNombre)} value={otros.nombre} onChange={(e) => setOtros({ ...otros, nombre: e.target.value })} />
                 </Field>
-                <Field label="Email" required bad={errors.otrosEmail}>
-                  <input type="email" className={inputCls(errors.otrosEmail)} value={otros.email} onChange={(e) => setOtros({ ...otros, email: e.target.value })} />
-                </Field>
                 <Field label="Teléfono" required bad={errors.otrosTel}>
                   <input type="tel" className={inputCls(errors.otrosTel)} value={otros.tel} onChange={(e) => setOtros({ ...otros, tel: e.target.value })} />
                 </Field>
@@ -505,14 +521,9 @@ const FormOnboarding = () => {
 
           {step === 'negocio' && (
             <Card eyebrow="Bloque 1 de 5" title="Tu negocio" sub="Lo básico para conocernos.">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Field label="Nombre de la empresa" required bad={errors.empresaNombre}>
-                  <input autoFocus className={inputCls(errors.empresaNombre)} value={negocio.empresaNombre} onChange={(e) => setNegocio({ ...negocio, empresaNombre: e.target.value })} />
-                </Field>
-                <Field label="Email de contacto" required bad={errors.email}>
-                  <input type="email" className={inputCls(errors.email)} value={negocio.email} onChange={(e) => setNegocio({ ...negocio, email: e.target.value })} />
-                </Field>
-              </div>
+              <Field label="Nombre de la empresa" required bad={errors.empresaNombre}>
+                <input autoFocus className={inputCls(errors.empresaNombre)} value={negocio.empresaNombre} onChange={(e) => setNegocio({ ...negocio, empresaNombre: e.target.value })} />
+              </Field>
               <Field label="Página web" hint="Si no tienes, déjalo vacío">
                 <input type="url" placeholder="https://" className={inputCls()} value={negocio.web} onChange={(e) => setNegocio({ ...negocio, web: e.target.value })} />
               </Field>
