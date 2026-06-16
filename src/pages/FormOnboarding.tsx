@@ -380,6 +380,54 @@ const FormOnboarding = () => {
     : 'animate-in fade-in slide-in-from-left-8 duration-500 ease-out';
 
   // ─── Render ───
+  // Pantalla de login (email) — limpia, sin barra de progreso, como el chat original.
+  if (step === 'email') {
+    return (
+      <div className="flex min-h-screen flex-col bg-background">
+        <header className="flex items-center justify-center border-b border-border/50 py-6">
+          <div className="flex items-center gap-3">
+            <img src={logo} alt="Logo" className="h-8 w-auto" />
+            <h1 className="font-display text-2xl font-semibold tracking-wide">
+              <span className="text-foreground">ON</span>
+              <span className="text-primary">BOARDING</span>
+            </h1>
+          </div>
+        </header>
+        <div className="flex flex-1 items-center justify-center p-6">
+          <form
+            onSubmit={(e) => { e.preventDefault(); next(); }}
+            className="w-full max-w-sm space-y-4"
+          >
+            <div className="mb-6 text-center">
+              <img src={logo} alt="Logo" className="mx-auto mb-4 h-16 w-auto" />
+              <h2 className="mb-2 text-xl font-medium text-foreground">Bienvenido</h2>
+              <p className="text-sm text-muted-foreground">Ingresa tu email para comenzar</p>
+            </div>
+            <div className="space-y-2">
+              <input
+                autoFocus
+                type="email"
+                value={emailStart}
+                onChange={(e) => setEmailStart(e.target.value)}
+                placeholder="tu@email.com"
+                className={`w-full rounded-xl border bg-secondary/80 px-4 py-3 text-foreground placeholder:text-muted-foreground transition-all duration-200 focus:bg-secondary focus:outline-none focus:border-primary/50 ${errors.emailStart ? 'border-destructive' : 'border-border'}`}
+              />
+              {errors.emailStart && <p className="px-1 text-sm text-destructive">Introduce un email válido</p>}
+            </div>
+            <button
+              type="submit"
+              disabled={!emailStart.trim()}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted"
+            >
+              Continuar
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background bg-[radial-gradient(1100px_600px_at_85%_-10%,hsl(var(--primary)/0.08),transparent_60%),radial-gradient(800px_500px_at_-10%_110%,hsl(var(--primary)/0.05),transparent_55%)]">
       <div className="mx-auto max-w-3xl px-5 py-8 pb-24">
@@ -441,22 +489,6 @@ const FormOnboarding = () => {
 
         {/* Card con animación por step */}
         <div key={step} ref={cardRef} className={anim}>
-
-          {step === 'email' && (
-            <Card eyebrow="Empecemos" title="¿Cuál es tu email?" sub="Lo usaremos para enviarte tu propuesta y mantenerte al tanto.">
-              <Field label="Email" required bad={errors.emailStart}>
-                <input
-                  autoFocus
-                  type="email"
-                  placeholder="tu@email.com"
-                  className={inputCls(errors.emailStart)}
-                  value={emailStart}
-                  onChange={(e) => setEmailStart(e.target.value)}
-                />
-              </Field>
-              <Nav onNext={next} />
-            </Card>
-          )}
 
           {step === 'tipo' && (
             <Card eyebrow="Para empezar" title="¿Qué tipo de negocio tienes?" sub="Esto nos ayuda a hacerte las preguntas correctas.">
