@@ -333,11 +333,22 @@ const FormOnboarding = () => {
 
       // Insert con columnas garantizadas. La empresa va en extracted_data para
       // no perderla si la columna nombre_empresa no existe en la DB.
+      // Servicios = onboarding completo (brief). Infoproductor/Ecommerce (rama
+      // OTROS) sólo capturan contacto → es un lead básico a derivar, no un
+      // onboarding completo: no dispara el brief ni se marca como completado.
+      const esCompleto = tipoNegocio === 'Servicios';
+
       const { data: conv, error: convErr } = await supabase
         .from('conversations')
         .insert({
           email, categoria,
-          extracted_data: { campos_extraidos: payload, nombre_empresa: empresaSlug, onboarding_completado: true, origen: 'formulario' },
+          extracted_data: {
+            campos_extraidos: payload,
+            nombre_empresa: empresaSlug,
+            onboarding_completado: esCompleto,
+            tipo_captura: esCompleto ? 'onboarding_completo' : 'lead_basico',
+            origen: 'formulario',
+          },
         })
         .select('id')
         .single();
@@ -350,10 +361,19 @@ const FormOnboarding = () => {
 
       await supabase.from('messages').insert([
         { conversation_id: conv.id, role: 'user', content: buildReadableSummary() },
-        { conversation_id: conv.id, role: 'assistant', content: 'Onboarding completado vía formulario. onboarding_completado: true' },
+        {
+          conversation_id: conv.id,
+          role: 'assistant',
+          content: esCompleto
+            ? 'Onboarding completado vía formulario. onboarding_completado: true'
+            : 'Lead básico capturado vía formulario (Infoproductor/Ecommerce). Pendiente enviar cuestionario específico.',
+        },
       ]);
 
-      await supabase.functions.invoke('send-brief', { body: { email, conversationId: conv.id, categoria } });
+      // Servicios → brief completo. OTROS → alerta al equipo para derivar el lead.
+      await supabase.functions.invoke(esCompleto ? 'send-brief' : 'send-alerta', {
+        body: { email, conversationId: conv.id, categoria },
+      });
 
       localStorage.removeItem(DRAFT_KEY);
       setDirection('fwd');
