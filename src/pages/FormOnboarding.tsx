@@ -327,18 +327,26 @@ const FormOnboarding = () => {
       const email = emailStart.trim().toLowerCase();
       const empresa = tipoNegocio === 'Servicios' ? negocio.empresaNombre : otros.empresa;
 
+      const empresaSlug = empresa
+        ? empresa.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '')
+        : null;
+
+      // Insert con columnas garantizadas. La empresa va en extracted_data para
+      // no perderla si la columna nombre_empresa no existe en la DB.
       const { data: conv, error: convErr } = await supabase
         .from('conversations')
         .insert({
           email, categoria,
-          nombre_empresa: empresa
-            ? empresa.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '')
-            : null,
-          extracted_data: { campos_extraidos: payload, onboarding_completado: true, origen: 'formulario' },
+          extracted_data: { campos_extraidos: payload, nombre_empresa: empresaSlug, onboarding_completado: true, origen: 'formulario' },
         })
         .select('id')
         .single();
       if (convErr || !conv) throw convErr || new Error('No se pudo crear la conversación');
+
+      // ponytail: nombre_empresa best-effort; si la columna no existe se ignora
+      if (empresaSlug) {
+        await supabase.from('conversations').update({ nombre_empresa: empresaSlug }).eq('id', conv.id);
+      }
 
       await supabase.from('messages').insert([
         { conversation_id: conv.id, role: 'user', content: buildReadableSummary() },
