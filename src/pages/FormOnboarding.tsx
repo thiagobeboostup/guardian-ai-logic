@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import logo from '@/assets/logo.png';
-import { ArrowLeft, ArrowRight, Check, CloudUpload, Loader2, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Loader2, Plus, Trash2 } from 'lucide-react';
 
 // ─── Tipos ────────────────────────────────────────────────────────────────
 
@@ -43,7 +43,6 @@ const STEP_NAMES: Record<StepKey, string> = {
 const FLOW_SERVICIOS: StepKey[] = ['email', 'tipo', 'negocio', 'cliente', 'servicios', 'proceso', 'cierre', 'gracias'];
 const FLOW_OTROS: StepKey[] = ['email', 'tipo', 'otros', 'gracias'];
 
-const DRAFT_KEY = 'bbu-form-onboarding-draft-v1';
 
 // ─── Componente ───────────────────────────────────────────────────────────
 
@@ -74,8 +73,6 @@ const FormOnboarding = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [errors, setErrors] = useState<Record<string, boolean>>({});
-  const [draftRestored, setDraftRestored] = useState(false);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
   const flow = tipoNegocio === 'Servicios' || tipoNegocio === '' ? FLOW_SERVICIOS : FLOW_OTROS;
@@ -94,49 +91,6 @@ const FormOnboarding = () => {
     }
     return '';
   }, [tipoNegocio, servicioLugar, servicioMercado]);
-
-  // ── Autosave a localStorage (debounced) ──
-  useEffect(() => {
-    // Restaurar borrador al montar
-    try {
-      const raw = localStorage.getItem(DRAFT_KEY);
-      if (raw) {
-        const d = JSON.parse(raw);
-        if (d.emailStart) setEmailStart(d.emailStart);
-        if (d.tipoNegocio) setTipoNegocio(d.tipoNegocio);
-        if (d.servicioLugar) setServicioLugar(d.servicioLugar);
-        if (d.servicioMercado) setServicioMercado(d.servicioMercado);
-        if (d.otros) setOtros(d.otros);
-        if (d.negocio) setNegocio(d.negocio);
-        if (d.cliente) setCliente(d.cliente);
-        if (d.globales) setGlobales(d.globales);
-        if (d.servicios) setServicios(d.servicios);
-        if (d.canales) setCanales(d.canales);
-        if (d.canalOtro) setCanalOtro(d.canalOtro);
-        if (d.tiempoDecision) setTiempoDecision(d.tiempoDecision);
-        if (d.pasos) setPasos(d.pasos);
-        if (d.presupuesto) setPresupuesto(d.presupuesto);
-        if (typeof d.idx === 'number') setIdx(d.idx);
-        setDraftRestored(true);
-        setTimeout(() => setDraftRestored(false), 3500);
-      }
-    } catch { /* borrador corrupto: ignorar */ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (step === 'gracias') { localStorage.removeItem(DRAFT_KEY); return; }
-    const t = setTimeout(() => {
-      try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({
-          emailStart, tipoNegocio, servicioLugar, servicioMercado, otros, negocio, cliente,
-          globales, servicios, canales, canalOtro, tiempoDecision, pasos, presupuesto, idx,
-        }));
-        setSavedAt(Date.now());
-      } catch { /* storage lleno: ignorar */ }
-    }, 600);
-    return () => clearTimeout(t);
-  }, [emailStart, tipoNegocio, servicioLugar, servicioMercado, otros, negocio, cliente, globales, servicios, canales, canalOtro, tiempoDecision, pasos, presupuesto, idx, step]);
 
   // ── Validación ──
   const validateStep = (): boolean => {
@@ -375,7 +329,6 @@ const FormOnboarding = () => {
         body: { email, conversationId: conv.id, categoria },
       });
 
-      localStorage.removeItem(DRAFT_KEY);
       setDirection('fwd');
       setIdx(flow.indexOf('gracias'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -468,19 +421,7 @@ const FormOnboarding = () => {
               <p className="text-xs text-muted-foreground">Cuéntanos cómo es tu negocio para diseñar tu estrategia</p>
             </div>
           </div>
-          {/* Indicador de autosave */}
-          <div className="flex h-6 items-center text-[11px] text-muted-foreground/70 transition-opacity duration-500" style={{ opacity: savedAt && Date.now() - savedAt < 2500 ? 1 : 0 }}>
-            <CloudUpload className="mr-1 h-3 w-3" /> Guardado
-          </div>
         </div>
-
-        {/* Aviso de borrador restaurado */}
-        {draftRestored && (
-          <div className="mb-4 animate-in fade-in slide-in-from-top-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 text-xs text-primary duration-500">
-            <Sparkles className="mr-1.5 inline h-3.5 w-3.5" />
-            Hemos recuperado tu borrador. Continúa donde lo dejaste.
-          </div>
-        )}
 
         {/* Progreso */}
         <div className="mb-8">
