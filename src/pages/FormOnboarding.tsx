@@ -296,13 +296,15 @@ const FormOnboarding = () => {
         .from('conversations')
         .insert({
           email, categoria,
+          // ponytail: cast al boundary JSON; el payload es serializable, las
+          // interfaces sólo carecen de index signature para el tipo Json de Supabase.
           extracted_data: {
             campos_extraidos: payload,
             nombre_empresa: empresaSlug,
             onboarding_completado: esCompleto,
             tipo_captura: esCompleto ? 'onboarding_completo' : 'lead_basico',
             origen: 'formulario',
-          },
+          } as unknown as Record<string, never>,
         })
         .select('id')
         .single();
