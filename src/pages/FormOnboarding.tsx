@@ -74,6 +74,8 @@ const FormOnboarding = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [errors, setErrors] = useState<Record<string, boolean>>({});
+  const [checkingEmail, setCheckingEmail] = useState(false);
+  const [emailAuthError, setEmailAuthError] = useState('');
   const cardRef = useRef<HTMLDivElement>(null);
 
   const flow = tipoNegocio === 'Servicios' || tipoNegocio === '' ? FLOW_SERVICIOS : FLOW_OTROS;
@@ -157,8 +159,23 @@ const FormOnboarding = () => {
     return Object.keys(bad).length === 0;
   };
 
-  const next = () => {
+  const next = async () => {
     if (!validateStep()) return;
+    // El paso email exige que el email esté en allowed_emails (igual que el chat).
+    if (step === 'email') {
+      setCheckingEmail(true);
+      setEmailAuthError('');
+      try {
+        const { data, error } = await supabase
+          .from('allowed_emails')
+          .select('email')
+          .eq('email', emailStart.trim().toLowerCase())
+          .maybeSingle();
+        if (error) { setEmailAuthError('Error al verificar el email. Inténtalo de nuevo.'); return; }
+        if (!data) { setEmailAuthError('Este email no está autorizado para el onboarding.'); return; }
+      } catch { setEmailAuthError('Error de conexión. Inténtalo de nuevo.'); return; }
+      finally { setCheckingEmail(false); }
+    }
     setDirection('fwd');
     setErrors({});
     setIdx((i) => Math.min(i + 1, flow.length - 1));
@@ -397,19 +414,19 @@ const FormOnboarding = () => {
                 autoFocus
                 type="email"
                 value={emailStart}
-                onChange={(e) => setEmailStart(e.target.value)}
+                onChange={(e) => { setEmailStart(e.target.value); setEmailAuthError(''); }}
                 placeholder="tu@email.com"
-                className={`w-full rounded-xl border bg-secondary/80 px-4 py-3 text-foreground placeholder:text-muted-foreground transition-all duration-200 focus:bg-secondary focus:outline-none focus:border-primary/50 ${errors.emailStart ? 'border-destructive' : 'border-border'}`}
+                className={`w-full rounded-xl border bg-secondary/80 px-4 py-3 text-foreground placeholder:text-muted-foreground transition-all duration-200 focus:bg-secondary focus:outline-none focus:border-primary/50 ${errors.emailStart || emailAuthError ? 'border-destructive' : 'border-border'}`}
               />
               {errors.emailStart && <p className="px-1 text-sm text-destructive">Introduce un email válido</p>}
+              {emailAuthError && <p className="px-1 text-sm text-destructive">{emailAuthError}</p>}
             </div>
             <button
               type="submit"
-              disabled={!EMAIL_RE.test(emailStart)}
+              disabled={!EMAIL_RE.test(emailStart) || checkingEmail}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted"
             >
-              Continuar
-              <ArrowRight className="h-4 w-4" />
+              {checkingEmail ? <><Loader2 className="h-4 w-4 animate-spin" /> Verificando…</> : <>Continuar <ArrowRight className="h-4 w-4" /></>}
             </button>
           </form>
         </div>
