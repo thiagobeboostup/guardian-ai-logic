@@ -93,6 +93,11 @@ const FormOnboarding = () => {
     return '';
   }, [tipoNegocio, servicioLugar, servicioMercado]);
 
+  // Limpia el borrador que dejaban builds antiguos con autosave. El form ya
+  // no persiste nada; esto sólo borra el residuo para que ningún navegador
+  // arranque con datos viejos. ponytail: cleanup one-shot de clave obsoleta.
+  useEffect(() => { try { localStorage.removeItem('bbu-form-onboarding-draft-v1'); } catch { /* ignore */ } }, []);
+
   // ── Validación ──
   const validateStep = (): boolean => {
     const bad: Record<string, boolean> = {};
