@@ -43,6 +43,7 @@ const STEP_NAMES: Record<StepKey, string> = {
 const FLOW_SERVICIOS: StepKey[] = ['email', 'tipo', 'negocio', 'cliente', 'servicios', 'proceso', 'cierre', 'gracias'];
 const FLOW_OTROS: StepKey[] = ['email', 'tipo', 'otros', 'gracias'];
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ─── Componente ───────────────────────────────────────────────────────────
 
@@ -96,7 +97,7 @@ const FormOnboarding = () => {
   const validateStep = (): boolean => {
     const bad: Record<string, boolean> = {};
     if (step === 'email') {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailStart)) bad.emailStart = true;
+      if (!EMAIL_RE.test(emailStart)) bad.emailStart = true;
     }
     if (step === 'tipo') {
       if (!tipoNegocio) bad.tipoNegocio = true;
@@ -399,7 +400,7 @@ const FormOnboarding = () => {
             </div>
             <button
               type="submit"
-              disabled={!emailStart.trim()}
+              disabled={!EMAIL_RE.test(emailStart)}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted"
             >
               Continuar
